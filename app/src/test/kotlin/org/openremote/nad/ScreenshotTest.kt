@@ -78,4 +78,12 @@ class ScreenshotTest {
     @Test @Config(qualifiers = "fr-w392dp-h844dp-xhdpi") fun connectNone() = connect("connect-none-fr", FinishChoice.Light) { message = R.string.none_found }
     @Test fun connectFound() = connect("connect-found", FinishChoice.Black) { found = linkedMapOf("192.168.1.30" to "NADC338", "192.168.1.31" to "NADT778") }
     @Test @Config(qualifiers = "w800dp-h360dp-land-xhdpi") fun connectLandscape() = connect("connect-landscape") { host = "192.168.1.30" }
+    private fun menu(name: String, finish: FinishChoice) = shoot(name, finish) {
+        val amp = amp("Version" to "V1.2", "AutoSense" to "On", "AutoStandby" to "Off", "Brightness" to "2", "ControlStandby" to "On", "AnalogGain" to "0")
+        amp.host = "192.168.1.30"; amp.version = "0.2.0"; amp.finish = finish
+        MenuScreen(amp, Calls().actions) {}
+    }
+    @Test @Config(qualifiers = "w392dp-h2300dp-xhdpi") fun menuGraphite() = menu("menu-graphite", FinishChoice.Graphite)
+    @Test @Config(qualifiers = "fr-w392dp-h2300dp-xhdpi") fun menuLightFr() = menu("menu-light-fr", FinishChoice.Light)
+    @Test @Config(qualifiers = "fr-w360dp-h3300dp-xhdpi", fontScale = 1.5f) fun menuBigFont() = menu("menu-bigfont-fr", FinishChoice.Black)
 }

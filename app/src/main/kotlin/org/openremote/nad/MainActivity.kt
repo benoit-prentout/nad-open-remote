@@ -13,6 +13,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.toArgb
 
 // ponytail: all state lives in this one holder; split into a ViewModel only if screens multiply.
 class Amp {
@@ -30,7 +32,6 @@ class Amp {
     var updateMsgArg by mutableStateOf("")
     var version = ""
     var host by mutableStateOf("")
-    var theme by mutableStateOf(ThemeChoice.System)
     var lang by mutableStateOf("system")
     var finish by mutableStateOf(FinishChoice.Graphite)
     var sources by mutableStateOf(SourceLayout.Display)
@@ -45,8 +46,19 @@ class Amp {
 class Actions(
     val stepVolume: (Float) -> Unit, val moveVolume: (Float) -> Unit, val setFinish: (FinishChoice) -> Unit, val setSources: (SourceLayout) -> Unit,
     val send: (String, String) -> Unit, val raw: (String) -> Unit, val find: () -> Unit, val connect: (String, Int) -> Unit,
-    val forget: () -> Unit, val setTheme: (ThemeChoice) -> Unit, val setLang: (String) -> Unit, val setMaxVolume: (Float) -> Unit, val setVolKeys: (Boolean) -> Unit, val setBgKeys: (Boolean) -> Unit, val setUpdateCheck: (Boolean) -> Unit, val checkNow: () -> Unit, val dismissUpdate: () -> Unit, val open: (String) -> Unit,
+    val forget: () -> Unit, val setLang: (String) -> Unit, val setMaxVolume: (Float) -> Unit, val setVolKeys: (Boolean) -> Unit, val setBgKeys: (Boolean) -> Unit, val setUpdateCheck: (Boolean) -> Unit, val checkNow: () -> Unit, val dismissUpdate: () -> Unit, val open: (String) -> Unit,
 )
+
+/** The one screen: the menu when it is open, else the front panel, with or without an amp. */
+@Composable
+fun App(amp: Amp, a: Actions) {
+    var menu by rememberSaveable { mutableStateOf(false) } // survives the restart that follows a change of language
+    when {
+        menu -> MenuScreen(amp, a) { menu = false }
+        ampStatus(amp.s, amp.connected) == AmpStatus.None -> ConnectScreen(amp, a) { menu = true }
+        else -> RemoteScreen(amp, a) { menu = true }
+    }
+}
 
 class MainActivity : ComponentActivity() {
     private var client: NadClient? = null
@@ -142,13 +154,9 @@ class MainActivity : ComponentActivity() {
         amp.updateCheck = prefs.getBoolean("updateCheck", true)
         amp.version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
         if (amp.updateCheck && updateCheckDue(System.currentTimeMillis(), prefs.getLong("updateAt", 0))) checkUpdate(manual = false)
-        amp.theme = runCatching { ThemeChoice.valueOf(prefs.getString("theme", "")!!) }.getOrDefault(ThemeChoice.System)
         amp.lang = prefs.getString("lang", "system") ?: "system"
         amp.finish = migrateFinish(prefs.getString("finish", null) ?: prefs.getString("theme", null))
         amp.sources = SourceLayout.entries.firstOrNull { it.name == prefs.getString("sources", null) } ?: SourceLayout.Display
-        // debug builds only: `am start --es theme Dracula` previews a theme without saving it (used for screenshots)
-        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
-            intent.getStringExtra("theme")?.let { t -> runCatching { amp.theme = ThemeChoice.valueOf(t) } }
         val savedHost = prefs.getString("ip", "") ?: ""
         val savedPort = prefs.getInt("port", 30001)
 
@@ -163,7 +171,6 @@ class MainActivity : ComponentActivity() {
                 client?.stop(); client = null; clientNo++; wantAmp = false; ui.removeCallbacks(markDown); VolumeKeyService.stop(this); amp.connected = false; amp.s.clear(); volume.reset(); showVolume.run(); amp.host = ""; amp.found = emptyMap(); amp.message = null
                 prefs.edit().remove("ip").remove("port").apply()
             },
-            setTheme = { amp.theme = it; prefs.edit().putString("theme", it.name).apply() },
             setLang = { prefs.edit().putString("lang", it).apply(); if (amp.bgKeys && amp.host.isNotEmpty()) VolumeKeyService.start(this); recreate() },
             setMaxVolume = { amp.maxVolume = it; volume.limit = it; showVolume.run(); prefs.edit().putFloat("maxVol", it).apply() },
             setVolKeys = { amp.volKeys = it; prefs.edit().putBoolean("volKeys", it).apply(); if (!it) setBg(false) },
@@ -182,12 +189,9 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
-            FacadeTheme(amp.finish) {
-                var menu by remember { mutableStateOf(false) }
-                if (menu) SettingsSheet(amp, actions) { menu = false }
-                if (ampStatus(amp.s, amp.connected) == AmpStatus.None) ConnectScreen(amp, actions) { menu = true }
-                else RemoteScreen(amp, actions) { menu = true }
-            }
+            val background = finishOf(amp.finish, isSystemInDarkTheme()).panelBottom
+            LaunchedEffect(background) { window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(background.toArgb())) } // seen while the window resizes
+            FacadeTheme(amp.finish) { App(amp, actions) }
         }
     }
 

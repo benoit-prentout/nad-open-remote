@@ -6,7 +6,7 @@ class Calls {
     val actions = Actions(
         stepVolume = { log += "step $it" }, moveVolume = { log += "move $it" }, setFinish = { log += "finish $it" }, setSources = { log += "sources $it" },
         send = { k, v -> log += "$k=$v" }, raw = { log += "raw $it" }, find = { log += "find" }, connect = { h, p -> log += "connect $h:$p" },
-        forget = { log += "forget" }, setTheme = { log += "theme $it" }, setLang = { log += "lang $it" }, setMaxVolume = { log += "max $it" },
+        forget = { log += "forget" }, setLang = { log += "lang $it" }, setMaxVolume = { log += "max $it" },
         setVolKeys = { log += "volKeys $it" }, setBgKeys = { log += "bgKeys $it" }, setUpdateCheck = { log += "updateCheck $it" },
         checkNow = { log += "checkNow" }, dismissUpdate = { log += "dismiss" }, open = { log += "open $it" },
     )
