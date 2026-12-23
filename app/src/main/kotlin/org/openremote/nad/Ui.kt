@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Path
 
-private val SOURCES = listOf(
+private val OLD_SOURCES = listOf(
     "Stream" to R.string.src_stream, "Wireless" to R.string.src_wireless, "TV" to R.string.src_tv, "Phono" to R.string.src_phono,
     "Coax1" to R.string.src_coax1, "Coax2" to R.string.src_coax2, "Opt1" to R.string.src_opt1, "Opt2" to R.string.src_opt2,
 )
@@ -189,7 +189,7 @@ private fun PowerButton(amp: Amp, a: Actions) {
 private fun VolumeCard(amp: Amp, a: Actions) {
     val haptic = LocalHapticFeedback.current
     val muted = amp.flag("Mute")
-    val srcLabel = SOURCES.firstOrNull { it.first == amp.s["Source"] }?.second?.let { stringResource(it) } ?: (amp.s["Source"] ?: "")
+    val srcLabel = OLD_SOURCES.firstOrNull { it.first == amp.s["Source"] }?.second?.let { stringResource(it) } ?: (amp.s["Source"] ?: "")
     ElevatedCard(Modifier.fillMaxWidth(), shape = CARD, colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             VfdDisplay(srcLabel, amp.on, muted, amp.shownVolume)
@@ -211,12 +211,12 @@ private fun VolumeCard(amp: Amp, a: Actions) {
 private fun SourceCard(amp: Amp, a: Actions) = Section(stringResource(R.string.source)) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap = 8.dp; val cellH = 52.dp; val cellW = (maxWidth - gap * 3) / 4
-        val idx = SOURCES.indexOfFirst { it.first == amp.s["Source"] }
+        val idx = OLD_SOURCES.indexOfFirst { it.first == amp.s["Source"] }
         val x by animateDpAsState((cellW + gap) * (idx.coerceAtLeast(0) % 4), spring(0.7f, 450f), label = "px")
         val y by animateDpAsState((cellH + gap) * (idx.coerceAtLeast(0) / 4), spring(0.7f, 450f), label = "py")
         if (idx >= 0) Box(Modifier.offset(x, y).size(cellW, cellH).background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(16.dp)))
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            SOURCES.chunked(4).forEach { row ->
+            OLD_SOURCES.chunked(4).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                     row.forEach { (key, label) ->
                         val sel = amp.s["Source"] == key
@@ -278,7 +278,7 @@ private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) 
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-private fun SettingsSheet(amp: Amp, a: Actions, onClose: () -> Unit) =
+fun SettingsSheet(amp: Amp, a: Actions, onClose: () -> Unit) =
     ModalBottomSheet(onClose, containerColor = MaterialTheme.colorScheme.surface) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 32.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineSmall)

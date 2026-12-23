@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -51,7 +52,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /** Fine paint grain, tiled over the panel. The same every time. */
@@ -82,10 +85,10 @@ fun PrintScale(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(1.3f)), content = content)
 }
 
-/** Small print on the panel, above a control. */
+/** Small print on the panel, above a control. Shrinks rather than being cut when there is little room. */
 @Composable
-fun Silk(text: AnnotatedString, modifier: Modifier = Modifier) = PrintScale {
-    Text(text, modifier, color = LocalFinish.current.silk, fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.4.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
+fun Silk(text: AnnotatedString, modifier: Modifier = Modifier, size: TextUnit = 12.sp) = PrintScale {
+    Text(text, modifier, color = LocalFinish.current.silk, autoSize = TextAutoSize.StepBased(7.sp, size, 0.5.sp), lineHeight = 1.25.em, letterSpacing = 0.03.em, maxLines = 1, softWrap = false, textAlign = TextAlign.Center)
 }
 
 enum class LedState { Off, Blue, BlueBlink, Amber, White }
@@ -117,7 +120,7 @@ private fun DrawScope.led(c: Color, center: Offset, alpha: Float) {
 @Composable
 fun PanelButton(
     label: String?, description: String, onClick: () -> Unit, modifier: Modifier = Modifier,
-    enabled: Boolean = true, state: String? = null, selected: Boolean? = null, led: LedState = LedState.Off, size: Dp = 48.dp,
+    enabled: Boolean = true, state: String? = null, selected: Boolean? = null, led: LedState = LedState.Off, size: Dp = 48.dp, labelSize: TextUnit = 12.sp,
 ) {
     val f = LocalFinish.current
     val haptic = LocalHapticFeedback.current
@@ -125,8 +128,8 @@ fun PanelButton(
     val pressed by src.collectIsPressedAsState()
     val push by animateFloatAsState(if (pressed) 1f else 0f, tween(90), label = "push")
     val blink = ledAlpha(led)
-    Column(modifier.alpha(if (enabled) 1f else 0.55f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (label != null) Silk(AnnotatedString(label), Modifier.clearAndSetSemantics {})
+    Column(modifier.alpha(if (enabled || led != LedState.Off) 1f else 0.55f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (label != null) Silk(AnnotatedString(label), Modifier.clearAndSetSemantics {}, labelSize)
         Canvas(
             Modifier.size(size)
                 .clickable(src, indication = null, enabled = enabled, role = Role.Button) { haptic.performHapticFeedback(HapticFeedbackType.ContextClick); onClick() }

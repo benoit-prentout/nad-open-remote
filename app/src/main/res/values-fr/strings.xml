@@ -88,4 +88,9 @@
     <string name="update_failed">Vérification impossible (pas d\'internet, ou GitHub injoignable).</string>
     <string name="source_code">Code source sur GitHub</string>
     <string name="report_issue">Signaler un problème</string>
+    <string name="panel_reconnecting">RECONNEXION…</string>
+    <string name="cd_limit">Limite de volume atteinte</string>
+    <string name="cd_volume_up">Augmenter le volume</string>
+    <string name="cd_volume_down">Baisser le volume</string>
+    <string name="cd_source_fmt">Source : %1$s</string>
 </resources>

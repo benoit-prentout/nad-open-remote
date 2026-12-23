@@ -36,6 +36,8 @@ class Amp {
     var host by mutableStateOf("")
     var theme by mutableStateOf(ThemeChoice.System)
     var lang by mutableStateOf("system")
+    var finish by mutableStateOf(FinishChoice.Graphite)
+    var sources by mutableStateOf(SourceLayout.Display)
     val on get() = s["Power"] == "On"
     var shownVolume by mutableStateOf<Float?>(null)       // requested value until confirmed, then the amp's own
     var atLimit by mutableStateOf(false)
@@ -43,7 +45,7 @@ class Amp {
 }
 
 class Actions(
-    val stepVolume: (Float) -> Unit, val moveVolume: (Float) -> Unit,
+    val stepVolume: (Float) -> Unit, val moveVolume: (Float) -> Unit, val setFinish: (FinishChoice) -> Unit, val setSources: (SourceLayout) -> Unit,
     val send: (String, String) -> Unit, val raw: (String) -> Unit, val find: () -> Unit, val connect: (String, Int) -> Unit,
     val forget: () -> Unit, val setTheme: (ThemeChoice) -> Unit, val setLang: (String) -> Unit, val setMaxVolume: (Float) -> Unit, val setVolKeys: (Boolean) -> Unit, val setBgKeys: (Boolean) -> Unit, val setUpdateCheck: (Boolean) -> Unit, val checkNow: () -> Unit, val dismissUpdate: () -> Unit, val open: (String) -> Unit,
 )
@@ -144,6 +146,8 @@ class MainActivity : ComponentActivity() {
         if (amp.updateCheck && updateCheckDue(System.currentTimeMillis(), prefs.getLong("updateAt", 0))) checkUpdate(manual = false)
         amp.theme = runCatching { ThemeChoice.valueOf(prefs.getString("theme", "")!!) }.getOrDefault(ThemeChoice.System)
         amp.lang = prefs.getString("lang", "system") ?: "system"
+        amp.finish = migrateFinish(prefs.getString("finish", null) ?: prefs.getString("theme", null))
+        amp.sources = SourceLayout.entries.firstOrNull { it.name == prefs.getString("sources", null) } ?: SourceLayout.Display
         // debug builds only: `am start --es theme Dracula` previews a theme without saving it (used for screenshots)
         if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
             intent.getStringExtra("theme")?.let { t -> runCatching { amp.theme = ThemeChoice.valueOf(t) } }
@@ -154,6 +158,8 @@ class MainActivity : ComponentActivity() {
 
         val actions = Actions(
             stepVolume = { d -> changeVolume { stepBy(d) } }, moveVolume = { db -> changeVolume { moveTo(db) } },
+            setFinish = { amp.finish = it; prefs.edit().putString("finish", it.name).apply() },
+            setSources = { amp.sources = it; prefs.edit().putString("sources", it.name).apply() },
             send = { k, v -> client?.set(k, v) }, raw = { client?.sendRaw(it) }, find = ::find, connect = { h, p -> connect(h, p) },
             forget = {
                 client?.stop(); client = null; clientNo++; wantAmp = false; ui.removeCallbacks(markDown); VolumeKeyService.stop(this); amp.connected = false; amp.s.clear(); volume.reset(); showVolume.run(); amp.host = ""; amp.found = emptyMap(); amp.message = null
@@ -170,7 +176,7 @@ class MainActivity : ComponentActivity() {
             open = { url -> if (url.startsWith(REPO_URL)) runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) } },
         )
         setContent {
-            val dark = if (amp.theme == ThemeChoice.System) isSystemInDarkTheme() else amp.theme.isDark
+            val dark = finishOf(amp.finish, isSystemInDarkTheme()).dark
             DisposableEffect(dark) {
                 enableEdgeToEdge(
                     if (dark) SystemBarStyle.dark(AColor.TRANSPARENT) else SystemBarStyle.light(AColor.TRANSPARENT, AColor.TRANSPARENT),
@@ -178,8 +184,11 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
-            AmpTheme(amp.theme) {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Screen(amp, actions) }
+            FacadeTheme(amp.finish) {
+                var menu by remember { mutableStateOf(false) }
+                if (menu) SettingsSheet(amp, actions) { menu = false }
+                if (ampStatus(amp.s, amp.connected) == AmpStatus.None) Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Screen(amp, actions) }
+                else RemoteScreen(amp, actions) { menu = true }
             }
         }
     }

@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -54,7 +53,7 @@ fun VolumeKnob(value: Float?, limit: Float, enabled: Boolean, description: Strin
         }
     }
     Canvas(
-        modifier.alpha(if (enabled) 1f else 0.7f).semantics {
+        modifier.semantics {
             contentDescription = description
             stateDescription = value?.let { "${it.roundToInt()} dB" } ?: "---"
             progressBarRangeInfo = ProgressBarRangeInfo(value ?: MIN_DB, MIN_DB..maxOf(limit, value ?: MIN_DB))

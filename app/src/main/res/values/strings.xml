@@ -95,4 +95,17 @@
     <string name="update_failed">Could not check (no internet, or GitHub unreachable).</string>
     <string name="source_code">Source code on GitHub</string>
     <string name="report_issue">Report a problem</string>
+    <!-- Printed on the front panel: English like the amp, never translated -->
+    <string name="panel_menu" translatable="false">MENU</string>
+    <string name="panel_bass" translatable="false">BASS EQ</string>
+    <string name="panel_mute" translatable="false">MUTE</string>
+    <string name="panel_limit" translatable="false">LIMIT</string>
+    <string name="panel_volume" translatable="false">VOLUME</string>
+    <string name="panel_db" translatable="false">dB</string>
+    <string name="panel_title" translatable="false">Open Remote for</string>
+    <string name="panel_reconnecting">RECONNECTING…</string>
+    <string name="cd_limit">Volume limit reached</string>
+    <string name="cd_volume_up">Volume up</string>
+    <string name="cd_volume_down">Volume down</string>
+    <string name="cd_source_fmt">Source: %1$s</string>
 </resources>

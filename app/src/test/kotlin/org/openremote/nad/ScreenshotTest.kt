@@ -49,4 +49,28 @@ class ScreenshotTest {
     @Test fun partsGraphite() = parts(FinishChoice.Graphite)
     @Test fun partsBlack() = parts(FinishChoice.Black)
     @Test fun partsLight() = parts(FinishChoice.Light)
+
+    private fun amp(vararg state: Pair<String, String>, layout: SourceLayout = SourceLayout.Display, connected: Boolean = true, limit: Float = 12f) =
+        ampWith("Volume" to "-27.0", "Source" to "Wireless", "Mute" to "Off", "Bass" to "On", "Model" to "NADC338", "Power" to "On", *state, connected = connected, limit = limit).apply { sources = layout }
+
+    private fun remote(name: String, amp: Amp, finish: FinishChoice = FinishChoice.Graphite) = shoot(name, finish) { RemoteScreen(amp, Calls().actions) {} }
+
+    @Test fun aGraphite() = remote("a-graphite", amp())
+    @Test fun aBlack() = remote("a-black", amp(), FinishChoice.Black)
+    @Test fun aLight() = remote("a-light", amp(), FinishChoice.Light)
+    @Test fun bGraphite() = remote("b-graphite", amp(layout = SourceLayout.Buttons))
+    @Test fun bBlack() = remote("b-black", amp(layout = SourceLayout.Buttons), FinishChoice.Black)
+    @Test fun bLight() = remote("b-light", amp(layout = SourceLayout.Buttons), FinishChoice.Light)
+    @Test fun standby() = remote("state-standby", amp("Power" to "Off"))
+    @Test fun muted() = remote("state-muted", amp("Mute" to "On"))
+    @Test fun limit() = remote("state-limit", amp("Volume" to "-10.0", limit = -20f))
+    @Test @Config(qualifiers = "fr-w392dp-h844dp-xhdpi") fun lost() = remote("state-lost-fr", amp(connected = false))
+    @Test fun unknownSource() = remote("state-unknown-source", amp("Source" to "HDMI", "Volume" to "?"))
+    @Test @Config(qualifiers = "w360dp-h740dp-xhdpi") fun aSmall() = remote("size-a-360x740", amp())
+    @Test @Config(qualifiers = "w360dp-h740dp-xhdpi") fun bSmall() = remote("size-b-360x740", amp(layout = SourceLayout.Buttons))
+    @Test @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 1.5f) fun aBigFont() = remote("size-a-bigfont", amp())
+    @Test @Config(qualifiers = "w360dp-h740dp-xhdpi", fontScale = 1.5f) fun bBigFont() = remote("size-b-bigfont", amp(layout = SourceLayout.Buttons))
+    @Test @Config(qualifiers = "w800dp-h360dp-land-xhdpi") fun aLandscape() = remote("size-a-landscape", amp())
+    @Test @Config(qualifiers = "w800dp-h360dp-land-xhdpi") fun bLandscape() = remote("size-b-landscape", amp(layout = SourceLayout.Buttons))
+    @Test @Config(qualifiers = "w800dp-h1280dp-xhdpi") fun aTablet() = remote("size-a-tablet", amp())
 }
