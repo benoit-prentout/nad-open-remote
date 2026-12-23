@@ -10,7 +10,7 @@ L'app doit se lire comme une extension du NAD C 338 : mêmes matières, mêmes c
 ## Objectifs
 
 - Une télécommande dont l'écran principal reprend les codes de la façade et tient sur un écran de téléphone courant.
-- Un volume fiable : la dernière valeur demandée est celle que l'ampli reçoit en dernier, et la valeur affichée est toujours vraie.
+- Un volume fiable : la dernière valeur demandée est celle que l'ampli reçoit en dernier, et l'affichage finit toujours sur le volume réel de l'ampli.
 - Une vérification automatique du build et des tests à chaque push.
 
 ## Hors périmètre
@@ -44,9 +44,9 @@ Pour la livraison. **Décision : trois étapes**, dans l'ordre ci-dessous.
 
 1. **Ordre des commandes.** Un seul fil d'écriture par connexion envoie les commandes dans l'ordre. Si plusieurs volumes attendent, seul le dernier est envoyé. Les commandes demandées sans connexion sont abandonnées, jamais rejouées à la reconnexion.
 2. **Arrêt d'un client.** `stop()` ferme aussi une connexion en cours d'établissement. Après `stop()`, un client ne transmet plus ni état, ni connexion, ni événement. Côté app, les messages déjà en file d'un ancien client sont ignorés.
-3. **Volume affiché et limite.** La valeur affichée est celle de l'ampli, même au-dessus de la limite. Règle unique pour le bouton rotatif, − et +, les touches du téléphone et le service en arrière-plan : on ne monte jamais au-dessus de la limite ; si l'ampli est déjà au-dessus, monter ne fait rien et descendre part de la valeur réelle, sans saut. Plancher à −80 dB. Tant que le volume est inconnu, ces commandes ne font rien. La règle vit dans `protocol` et y est testée. La commande brute (Avancé) n'est pas bridée.
+3. **Volume affiché et limite.** La valeur affichée est celle de l'ampli, même au-dessus de la limite. Pendant un geste, et jusqu'à la confirmation ou 1,2 s au plus, l'app montre la valeur demandée pour que l'affichage suive le doigt **(choix proposé)**. Règle unique pour le bouton rotatif, − et +, les touches du téléphone et le service en arrière-plan : on ne monte jamais au-dessus de la limite ; si l'ampli est déjà au-dessus, monter ne fait rien et descendre part de la valeur réelle, sans saut. Plancher à −80 dB. Tant que le volume est inconnu, ces commandes ne font rien. La règle vit dans `protocol` et y est testée. En veille, aucune commande de volume n'est envoyée : app ouverte, les touches règlent le son du téléphone ; en arrière-plan, l'appui est ignoré **(choix proposé)**. La commande brute (Avancé) n'est pas bridée.
 4. **Appuis rapides.** Chaque appui part de la dernière valeur demandée si elle date de moins de 1,2 s et n'est pas confirmée, sinon de la valeur de l'ampli.
-5. **Recherche automatique.** Elle s'arrête en quittant l'écran et reprend au retour si aucun ampli n'est connecté. Un résultat de recherche est ignoré si une connexion a abouti entre-temps ou si l'écran est détruit.
+5. **Recherche automatique.** Elle s'arrête en quittant l'écran et reprend au retour si aucun état d'ampli n'a encore été reçu. Après la perte d'un ampli déjà connecté, l'app ne réessaie que son adresse, pour ne jamais basculer seule sur un autre ampli de la maison ; MENU permet d'en choisir un autre **(choix proposé)**. Un résultat de recherche est ignoré si une connexion a abouti entre-temps ou si l'écran est détruit.
 6. **Réseaux sondés.** Seulement le Wi-Fi et l'Ethernet, jamais le réseau mobile ni un VPN. Cela demande la permission `ACCESS_NETWORK_STATE`, accordée sans question à l'utilisateur.
 7. **Mises à jour.** Une vérification automatique toutes les 24 h au plus, tentatives échouées comprises.
 8. **Journal.** Les appuis de volume n'y sont plus écrits. L'écriture du fichier quitte le fil principal, et la liste affichée n'est modifiée que sur celui-ci.
