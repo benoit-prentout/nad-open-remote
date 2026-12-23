@@ -44,6 +44,10 @@ Grab the signed APK from the Releases page, or build it yourself:
 
 The APK ends up in `app/build/outputs/apk/debug/`.
 
+### Releasing (maintainer)
+
+Set `versionCode` and `versionName` in `app/build.gradle.kts`, add the matching section to [CHANGELOG.md](CHANGELOG.md) and merge to `main`. Then run **Actions > Release** and approve it: the APK is built, signed and published with those notes. The signing key lives in the secrets of the `release` environment, out of reach of the build itself.
+
 ## How it works
 
 The amp answers a simple text protocol on TCP port 30001, see [PROTOCOL.md](PROTOCOL.md). The `protocol` module is plain Kotlin (no Android dependency) and has tests against a fake amp; the `app` module is Jetpack Compose with Material 3.
