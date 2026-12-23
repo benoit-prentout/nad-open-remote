@@ -109,6 +109,7 @@ class NadClientOrderTest {
         c.set("Volume", "-10.0")
         c.start()
         assertTrue(waitUntil { ups.get() == 1 })
+        assertTrue(waitUntil { amp.open.isNotEmpty() }) // the client may be up before the fake amp has accepted it
         amp.open.forEach { it.close() }
         assertTrue(waitUntil { downs.get() == 1 })
         c.set("Volume", "-10.0")
