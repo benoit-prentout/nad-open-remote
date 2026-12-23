@@ -13,10 +13,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.*
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
 
 // ponytail: all state lives in this one holder; split into a ViewModel only if screens multiply.
 class Amp {
@@ -41,6 +37,8 @@ class Amp {
     val on get() = s["Power"] == "On"
     var shownVolume by mutableStateOf<Float?>(null)       // requested value until confirmed, then the amp's own
     var atLimit by mutableStateOf(false)
+    /** Searching the network, or waiting for the first answer of the saved amp. */
+    val looking get() = scanning || (host.isNotEmpty() && message == null)
     fun flag(k: String) = s[k] == "On"
 }
 
@@ -187,7 +185,7 @@ class MainActivity : ComponentActivity() {
             FacadeTheme(amp.finish) {
                 var menu by remember { mutableStateOf(false) }
                 if (menu) SettingsSheet(amp, actions) { menu = false }
-                if (ampStatus(amp.s, amp.connected) == AmpStatus.None) Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Screen(amp, actions) }
+                if (ampStatus(amp.s, amp.connected) == AmpStatus.None) ConnectScreen(amp, actions) { menu = true }
                 else RemoteScreen(amp, actions) { menu = true }
             }
         }

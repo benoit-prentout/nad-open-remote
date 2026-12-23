@@ -108,4 +108,6 @@
     <string name="cd_volume_up">Volume up</string>
     <string name="cd_volume_down">Volume down</string>
     <string name="cd_source_fmt">Source: %1$s</string>
+    <string name="panel_search">SEARCH</string>
+    <string name="connecting_fmt">Connecting to %1$s…</string>
 </resources>

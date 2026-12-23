@@ -129,13 +129,13 @@ fun RemoteScreen(amp: Amp, a: Actions, onMenu: () -> Unit) = Faceplate {
 
 /** Power on the left, as on the amp; name; menu. [switches]: landscape also has Bass EQ and Mute here. */
 @Composable
-private fun Header(amp: Amp, a: Actions, status: AmpStatus, onMenu: () -> Unit, switches: Boolean) =
+fun Header(amp: Amp, a: Actions, status: AmpStatus, onMenu: () -> Unit, switches: Boolean) =
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Bottom) {
         val on = status == AmpStatus.On
         PanelButton(
             null, stringResource(R.string.cd_power), { a.send("Power", if (on) "Off" else "On") }, enabled = status == AmpStatus.On || status == AmpStatus.Standby,
-            state = stringResource(if (on) R.string.on else R.string.standby),
-            led = when (status) { AmpStatus.On -> LedState.Blue; AmpStatus.Standby -> LedState.Amber; else -> LedState.BlueBlink },
+            state = when (status) { AmpStatus.On -> stringResource(R.string.on); AmpStatus.Standby -> stringResource(R.string.standby); else -> stringResource(R.string.not_connected) },
+            led = when (status) { AmpStatus.On -> LedState.Blue; AmpStatus.Standby -> LedState.Amber; AmpStatus.Lost -> LedState.BlueBlink; AmpStatus.None -> if (amp.looking) LedState.BlueBlink else LedState.Off },
         )
         Box(Modifier.weight(1f).heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { PanelTitle(amp.s["Model"]) }
         if (switches) { BassButton(amp, a, status); MuteButton(amp, a, status) }

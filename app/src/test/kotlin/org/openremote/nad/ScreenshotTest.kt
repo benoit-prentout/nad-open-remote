@@ -73,4 +73,9 @@ class ScreenshotTest {
     @Test @Config(qualifiers = "w800dp-h360dp-land-xhdpi") fun aLandscape() = remote("size-a-landscape", amp())
     @Test @Config(qualifiers = "w800dp-h360dp-land-xhdpi") fun bLandscape() = remote("size-b-landscape", amp(layout = SourceLayout.Buttons))
     @Test @Config(qualifiers = "w800dp-h1280dp-xhdpi") fun aTablet() = remote("size-a-tablet", amp())
+    private fun connect(name: String, finish: FinishChoice = FinishChoice.Graphite, amp: Amp.() -> Unit) = shoot(name, finish) { ConnectScreen(Amp().apply(amp), Calls().actions) {} }
+    @Test fun connectSearching() = connect("connect-searching") { scanning = true; message = R.string.searching }
+    @Test @Config(qualifiers = "fr-w392dp-h844dp-xhdpi") fun connectNone() = connect("connect-none-fr", FinishChoice.Light) { message = R.string.none_found }
+    @Test fun connectFound() = connect("connect-found", FinishChoice.Black) { found = linkedMapOf("192.168.1.30" to "NADC338", "192.168.1.31" to "NADT778") }
+    @Test @Config(qualifiers = "w800dp-h360dp-land-xhdpi") fun connectLandscape() = connect("connect-landscape") { host = "192.168.1.30" }
 }

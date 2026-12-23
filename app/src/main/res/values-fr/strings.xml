@@ -93,4 +93,6 @@
     <string name="cd_volume_up">Augmenter le volume</string>
     <string name="cd_volume_down">Baisser le volume</string>
     <string name="cd_source_fmt">Source : %1$s</string>
+    <string name="panel_search">RECHERCHER</string>
+    <string name="connecting_fmt">Connexion à %1$s…</string>
 </resources>
