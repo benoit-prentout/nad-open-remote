@@ -13,25 +13,25 @@ Tested only on a **NAD C 338** (firmware 1.76). Other NAD amps that speak the sa
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/main-nad.png" width="23%" alt="NAD theme">
-  <img src="docs/screenshots/main-dracula.png" width="23%" alt="Dracula theme">
-  <img src="docs/screenshots/main-light.png" width="23%" alt="Light theme">
-  <img src="docs/screenshots/main-amoled.png" width="23%" alt="AMOLED theme">
+  <img src="docs/screenshots/graphite.png" width="24%" alt="Remote in the graphite finish, sources in the display">
+  <img src="docs/screenshots/one-button-per-source.png" width="24%" alt="Remote with one button per source">
+  <img src="docs/screenshots/light.png" width="24%" alt="Remote in the light finish">
+  <img src="docs/screenshots/menu.png" width="24%" alt="Settings">
 </p>
-<p align="center">
-  <img src="docs/screenshots/sources-and-settings-nad.png" width="23%" alt="Sources and amp settings">
-  <img src="docs/screenshots/settings.png" width="23%" alt="App settings">
-</p>
+<p align="center"><img src="docs/screenshots/landscape.png" width="98%" alt="Remote in landscape"></p>
 
 ## Features
 
 - Power, volume, mute, source (Streaming, Bluetooth, TV, Phono, Coax 1/2, Optical 1/2), Bass EQ, auto-sense, auto standby, display brightness.
-- Rotary volume knob with live control and a haptic tick per dB; finer steps at high volume. Volume limit.
-- Front-panel style display, animated power button.
-- Finds the amp on your network by itself (subnet scan, no mDNS needed), lists several amps if there are several, or connect by address / URL.
+- Laid out like the amp's own front panel: display with seven-segment volume, domed buttons, smooth volume knob, blue or amber power light.
+- Two source layouts: names to tap in the display (default), or one button per source.
+- Volume knob with live control and a haptic tick per dB; finer steps at high volume.
+- Volume limit: the knob, − and + and the phone buttons never raise the volume above it. If the amp is already louder, the display shows the real volume and LIMIT lights up.
+- Finds the amp on your network by itself (scans Wi-Fi and Ethernet only, no mDNS needed), lists several amps if there are several, or connect by address / URL.
+- Usable with a screen reader: every control says its name and state.
 - Stays connected: keep-alive pings, fast reconnect, connection log (with Wi-Fi strength) to diagnose drops.
 - Phone volume buttons control the amp (app open), optionally also in the background and with the screen off (opt-in; uses a small foreground service and plays an inaudible silent sound so Android routes the buttons).
-- Themes: device (Material You), light, dark, AMOLED, NAD-inspired, Dracula. English and French.
+- Finishes: graphite, pure black, light, or automatic with the phone. Portrait, landscape and tablets. English and French.
 - No ads, no analytics, no accounts. Network traffic: your amp, plus an optional once-a-day check of the GitHub releases page for a newer version (switch in Settings; updates are never installed automatically).
 
 ## Install

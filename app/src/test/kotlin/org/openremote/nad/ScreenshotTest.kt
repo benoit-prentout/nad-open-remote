@@ -1,15 +1,25 @@
 package org.openremote.nad
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
@@ -86,4 +96,15 @@ class ScreenshotTest {
     @Test @Config(qualifiers = "w392dp-h2300dp-xhdpi") fun menuGraphite() = menu("menu-graphite", FinishChoice.Graphite)
     @Test @Config(qualifiers = "fr-w392dp-h2300dp-xhdpi") fun menuLightFr() = menu("menu-light-fr", FinishChoice.Light)
     @Test @Config(qualifiers = "fr-w360dp-h3300dp-xhdpi", fontScale = 1.5f) fun menuBigFont() = menu("menu-bigfont-fr", FinishChoice.Black)
+
+    /** Launcher icon in a round and a square mask, themed icon, notification icon. */
+    @Test fun icons() = shoot("icons") {
+        Row(Modifier.background(Color(0xFF8899AA)).padding(16.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+            for (shape in listOf(CircleShape, RoundedCornerShape(22.dp))) Box(Modifier.size(72.dp).clip(shape).background(colorResource(R.color.ic_launcher_background)), Alignment.Center) {
+                Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(108.dp))
+            }
+            Box(Modifier.size(72.dp).clip(CircleShape).background(Color(0xFFD6E3FF)), Alignment.Center) { Image(painterResource(R.drawable.ic_launcher_monochrome), null, Modifier.requiredSize(108.dp)) }
+            Image(painterResource(R.drawable.ic_stat_power), null, Modifier.size(24.dp))
+        }
+    }
 }

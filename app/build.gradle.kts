@@ -4,7 +4,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose
 android {
     namespace = "org.openremote.nad"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
-    defaultConfig { applicationId = "org.openremote.nad"; minSdk = 26; targetSdk = 35; versionCode = 3; versionName = "0.1.2" }
+    defaultConfig { applicationId = "org.openremote.nad"; minSdk = 26; targetSdk = 35; versionCode = 4; versionName = "0.2.0" }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     // Release signing: keystore lives outside the repository (~/.config/nad-wifi-app/keystore.properties).
     val ks = Properties().apply { File(System.getProperty("user.home"), ".config/nad-wifi-app/keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }

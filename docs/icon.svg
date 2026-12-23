@@ -1,7 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
-  <rect width="108" height="108" fill="#EE2E25"/>
-  <g fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round">
-    <path d="M35.62,72.38 A26,26 0 1 1 72.38,72.38"/>
-    <path d="M55.6,48.6 L61.6,39.6"/>
-  </g>
+  <defs>
+    <radialGradient id="glow"><stop stop-color="#5B8CFF" stop-opacity=".6"/><stop offset="1" stop-color="#5B8CFF" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shadow"><stop offset=".78" stop-opacity=".5"/><stop offset="1" stop-opacity="0"/></radialGradient>
+    <linearGradient id="knob" gradientUnits="userSpaceOnUse" x1="46" y1="37.5" x2="62" y2="82.5"><stop stop-color="#66686F"/><stop offset="1" stop-color="#3F4046"/></linearGradient>
+  </defs>
+  <rect width="108" height="108" fill="#232428"/>
+  <circle cx="54" cy="30" r="14" fill="url(#glow)"/>
+  <rect x="51.25" y="22" width="5.5" height="11" rx="2.75" fill="#5B8CFF"/>
+  <circle cx="54" cy="63" r="28" fill="url(#shadow)"/>
+  <circle cx="53.5" cy="60.7" r="23.2" fill="#0C0D0F"/>
+  <circle cx="54" cy="60" r="22.5" fill="url(#knob)"/>
 </svg>
