@@ -188,30 +188,20 @@ private fun PowerButton(amp: Amp, a: Actions) {
 @Composable
 private fun VolumeCard(amp: Amp, a: Actions) {
     val haptic = LocalHapticFeedback.current
-    val vol = amp.volume ?: -80f
-    var drag by remember { mutableStateOf<Float?>(null) }
-    var pending by remember { mutableStateOf<Float?>(null) } // last value we sent, shown until the amp echoes it back
-    var lastSent by remember { mutableStateOf(0L) }
-    LaunchedEffect(pending) { if (pending != null) { kotlinx.coroutines.delay(1200); pending = null } }
-    LaunchedEffect(vol) { if (pending != null && kotlin.math.abs(vol - pending!!) < 0.05f) pending = null }
-    val shown = (drag ?: pending ?: vol).coerceAtMost(amp.maxVolume)
-    fun set(v: Float) { pending = v; a.send("Volume", "%.1f".format(java.util.Locale.US, v.coerceIn(-80f, amp.maxVolume))) }
     val muted = amp.flag("Mute")
     val srcLabel = SOURCES.firstOrNull { it.first == amp.s["Source"] }?.second?.let { stringResource(it) } ?: (amp.s["Source"] ?: "")
     ElevatedCard(Modifier.fillMaxWidth(), shape = CARD, colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            VfdDisplay(srcLabel, amp.on, muted, shown)
-            VolumeKnob(shown, -80f, amp.maxVolume, stringResource(R.string.cd_volume),
-                { v -> drag = v; val t = System.currentTimeMillis(); if (t - lastSent >= 80) { lastSent = t; set(v) } }, // live: at most one command per 80 ms
-                { drag?.let { set(it) }; drag = null }, { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) })
+            VfdDisplay(srcLabel, amp.on, muted, amp.shownVolume)
+            VolumeKnob(amp.shownVolume, amp.maxVolume, stringResource(R.string.cd_volume), a.moveVolume) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 val btn = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface)
                 val s1 = remember { MutableInteractionSource() }; val s2 = remember { MutableInteractionSource() }
-                FilledTonalIconButton({ haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); set(vol - 1) }, Modifier.size(56.dp).bounce(s1), colors = btn, interactionSource = s1) { Text("−", fontSize = 24.sp) }
+                FilledTonalIconButton({ haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); a.stepVolume(-1f) }, Modifier.size(56.dp).bounce(s1), colors = btn, interactionSource = s1) { Text("−", fontSize = 24.sp) }
                 FilterChip(muted, { a.send("Mute", if (muted) "Off" else "On") }, { Text(stringResource(R.string.mute)) }, Modifier.height(56.dp),
                     colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.primaryContainer, selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer),
                     shape = RoundedCornerShape(28.dp))
-                FilledTonalIconButton({ haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); set(vol + 1) }, Modifier.size(56.dp).bounce(s2), colors = btn, interactionSource = s2) { Text("+", fontSize = 24.sp) }
+                FilledTonalIconButton({ haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); a.stepVolume(1f) }, Modifier.size(56.dp).bounce(s2), colors = btn, interactionSource = s2) { Text("+", fontSize = 24.sp) }
             }
         }
     }

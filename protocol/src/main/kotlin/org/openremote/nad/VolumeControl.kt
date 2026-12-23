@@ -26,9 +26,9 @@ class VolumeControl(limit: Float = MAX_DB, private val now: () -> Long) {
 
     /** An echo, or a change made on the amp itself; null if the amp sent something unreadable. */
     @Synchronized fun onAmpVolume(db: Float?) {
-        actual = db
+        actual = db?.takeIf { it.isFinite() }
         val r = requested
-        if (db == null || (r != null && abs(db - r) < 0.05f)) requested = null
+        if (actual == null || (r != null && db != null && abs(db - r) < 0.05f)) requested = null
     }
 
     /** What to display: the requested value while it waits for its confirmation, otherwise the amp's own value. */

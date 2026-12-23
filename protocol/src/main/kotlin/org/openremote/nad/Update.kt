@@ -28,3 +28,6 @@ fun isNewer(current: String, latest: String): Boolean {
     }
     return false
 }
+
+/** Automatic check at most every 24 h, counted from the last attempt (failed ones included). Times in ms. */
+fun updateCheckDue(now: Long, last: Long): Boolean = now < last || now - last >= 24 * 3600_000L

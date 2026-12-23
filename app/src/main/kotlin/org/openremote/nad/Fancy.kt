@@ -59,7 +59,7 @@ private val DIM = Color(0xFF7F8A99)
 
 /** Front-panel style display: source on the left, volume on the right, digits roll when the value changes. */
 @Composable
-fun VfdDisplay(sourceLabel: String, on: Boolean, muted: Boolean, volume: Float) {
+fun VfdDisplay(sourceLabel: String, on: Boolean, muted: Boolean, volume: Float?) {
     val alpha by animateFloatAsState(if (on) 1f else 0.25f, tween(900), label = "warmup")
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(PANEL).padding(horizontal = 18.dp, vertical = 14.dp).alpha(alpha),
@@ -73,47 +73,51 @@ fun VfdDisplay(sourceLabel: String, on: Boolean, muted: Boolean, volume: Float) 
         AnimatedContent(
             targetState = volume,
             transitionSpec = {
-                if (targetState > initialState) (slideInVertically { -it / 2 } + fadeIn()) togetherWith (slideOutVertically { it / 2 } + fadeOut())
+                if ((targetState ?: MIN_DB) > (initialState ?: MIN_DB)) (slideInVertically { -it / 2 } + fadeIn()) togetherWith (slideOutVertically { it / 2 } + fadeOut())
                 else (slideInVertically { it / 2 } + fadeIn()) togetherWith (slideOutVertically { -it / 2 } + fadeOut())
             }, label = "digits",
         ) { v ->
-            Text("%.1f".format(java.util.Locale.US, v), color = if (muted) DIM else GLOW, fontSize = 44.sp, fontWeight = FontWeight.Light,
+            Text(v?.let(::formatDb) ?: "---", color = if (muted) DIM else GLOW, fontSize = 44.sp, fontWeight = FontWeight.Light,
                 style = TextStyle(fontFamily = FontFamily.Monospace))
         }
     }
 }
 
-/** Rotary volume knob: drag in circles (relative, no jumps); one haptic tick per dB. 270 degree sweep. */
+/**
+ * Rotary volume knob: drag in circles (relative, no jumps); one haptic tick per dB. 270 degree sweep.
+ * [onMove] gets whole dB, at most once per 80 ms while turning, and the final value on release.
+ */
 @Composable
-fun VolumeKnob(value: Float, min: Float, max: Float, description: String, onChange: (Float) -> Unit, onDone: () -> Unit, onTick: () -> Unit) {
+fun VolumeKnob(value: Float?, limit: Float, description: String, onMove: (Float) -> Unit, onTick: () -> Unit) {
     val trackC = MaterialTheme.colorScheme.surfaceContainerHighest
     val activeC = MaterialTheme.colorScheme.primary
     val bodyC = MaterialTheme.colorScheme.surfaceVariant
     val markC = MaterialTheme.colorScheme.onSurface
     val ringC = MaterialTheme.colorScheme.outlineVariant
-    val frac = ((value - min) / (max - min)).coerceIn(0f, 1f)
+    val frac = (((value ?: MIN_DB) - MIN_DB) / (limit - MIN_DB)).coerceIn(0f, 1f)
     val current by rememberUpdatedState(value)
+    val move by rememberUpdatedState(onMove)
     Canvas(
         Modifier.size(220.dp).semantics {
             contentDescription = description
-            stateDescription = "%.0f dB".format(java.util.Locale.US, value)
-            progressBarRangeInfo = ProgressBarRangeInfo(value, min..max)
-            setProgress { v -> onChange(v.roundToInt().toFloat()); onDone(); true } // TalkBack / switch access: swipe up or down to adjust
-        }.pointerInput(min, max) {
-            var last = 0f; var v = 0f; var lastDb = 0
+            stateDescription = value?.let { "%.0f dB".format(java.util.Locale.US, it) } ?: "---"
+            progressBarRangeInfo = ProgressBarRangeInfo(value ?: MIN_DB, MIN_DB..maxOf(limit, value ?: MIN_DB))
+            setProgress { v -> move(v.roundToInt().toFloat()); true } // TalkBack / switch access: swipe up or down to adjust
+        }.pointerInput(limit) {
+            var last = 0f; var turn: KnobTurn? = null; var db = 0; var sentDb = 0; var sentAt = 0L
             fun ang(o: Offset) = Math.toDegrees(atan2((o.y - size.height / 2f).toDouble(), (o.x - size.width / 2f).toDouble())).toFloat()
+            fun done() { if (turn != null && db != sentDb) move(db.toFloat()); turn = null }
             detectDragGestures(
-                onDragStart = { o -> last = ang(o); v = current; lastDb = v.roundToInt() },
-                onDragEnd = onDone, onDragCancel = onDone,
+                onDragStart = { o -> last = ang(o); turn = current?.let { KnobTurn(it, limit) }; db = (current ?: 0f).roundToInt(); sentDb = db },
+                onDragEnd = { done() }, onDragCancel = { done() },
             ) { change, _ ->
                 change.consume()
                 val a = ang(change.position)
                 var d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360
                 last = a
-                v = (v + d / 270f * (max - min) * volumeGain(v, max)).coerceIn(min, max)
-                val db = v.roundToInt()
-                if (db != lastDb) { lastDb = db; onTick() }
-                onChange(db.toFloat())
+                val new = turn?.turn(d)?.roundToInt() ?: return@detectDragGestures
+                if (new != db) { db = new; onTick() }
+                if (db != sentDb && change.uptimeMillis - sentAt >= 80) { sentAt = change.uptimeMillis; sentDb = db; move(db.toFloat()) }
             }
         },
     ) {

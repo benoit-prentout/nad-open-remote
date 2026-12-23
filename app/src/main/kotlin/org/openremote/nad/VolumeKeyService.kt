@@ -15,8 +15,11 @@ import android.media.VolumeProvider
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
-import java.util.Locale
+import android.os.Looper
+import android.os.SystemClock
+import kotlin.math.roundToInt
 
 /**
  * Optional: makes the phone's volume buttons control the amp when the app is closed or the screen is off.
@@ -27,23 +30,29 @@ class VolumeKeyService : Service() {
     private var client: NadClient? = null
     private var session: MediaSession? = null
     private val prefs by lazy { getSharedPreferences("p", MODE_PRIVATE) }
-    @Volatile private var vol = Float.NaN
+    private val volume = VolumeControl(now = SystemClock::elapsedRealtime)
+    private val main = Handler(Looper.getMainLooper())
     @Volatile private var silent = false
     private var track: AudioTrack? = null
 
-    private val provider = object : VolumeProvider(VOLUME_CONTROL_ABSOLUTE, 92, 0) {
-        override fun onSetVolumeTo(v: Int) = send(v - 80f)
-        override fun onAdjustVolume(direction: Int) {
-            if (direction == 0) return
-            if (vol.isNaN()) ConnLog.add(this@VolumeKeyService, "[background] volume key ignored: amp volume not known yet") else send(vol + direction)
-        }
+    private val provider = object : VolumeProvider(VOLUME_CONTROL_ABSOLUTE, (MAX_DB - MIN_DB).toInt(), 0) {
+        override fun onSetVolumeTo(v: Int) = changeVolume { moveTo(v + MIN_DB) }
+        override fun onAdjustVolume(direction: Int) { if (direction != 0) changeVolume { stepBy(direction.toFloat()) } }
+    }
+    private val showVolume = Runnable { volume.shown()?.let { provider.currentVolume = (it - MIN_DB).roundToInt().coerceIn(0, provider.maxVolume) } }
+
+    private fun changeVolume(change: VolumeControl.() -> Float?) {
+        volume.limit = prefs.getFloat("maxVol", MAX_DB)
+        volume.change()?.let { client?.set("Volume", formatDb(it)) }
+        showVolume.run() // also puts the phone's slider back when the change was refused
+        main.removeCallbacks(showVolume); main.postDelayed(showVolume, CONFIRM_MS + 20)
     }
 
-    private fun send(db: Float) {
-        val v = db.coerceIn(-80f, prefs.getFloat("maxVol", 12f))
-        vol = v
-        ConnLog.add(this, "[background] volume key -> %.1f dB".format(Locale.US, v))
-        client?.set("Volume", "%.1f".format(Locale.US, v))
+    private fun onAmpState(k: String, v: String) {
+        when (k) {
+            "Power" -> volume.powerOn = v == "On"
+            "Volume" -> { volume.onAmpVolume(v.toFloatOrNull()); showVolume.run() }
+        }
     }
 
     override fun onBind(i: Intent?): IBinder? = null
@@ -58,7 +67,7 @@ class VolumeKeyService : Service() {
         if (host.isBlank()) { stopSelf(); return START_NOT_STICKY }
         client?.stop()
         client = NadClient(host, prefs.getInt("port", 30001),
-            onState = { k, v -> if (k == "Volume") v.toFloatOrNull()?.let { vol = it; provider.currentVolume = (it + 80f).toInt().coerceIn(0, 92) } },
+            onState = ::onAmpState, onConnected = { up -> if (!up) volume.reset() },
             onEvent = { ConnLog.add(this, "[background] $it") }).also { it.start() }
         if (session == null) session = MediaSession(this, "NadRemoteVolume").apply {
             setCallback(object : MediaSession.Callback() {}) // required: without a callback Android drops the volume events
@@ -89,20 +98,21 @@ class VolumeKeyService : Service() {
     }
 
     private fun startInForeground() {
+        val text = withAppLanguage()
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.vol_keys), NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, text.getString(R.string.vol_keys), NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(this, 1, Intent(this, VolumeKeyService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_power).setContentTitle(getString(R.string.bg_notif_title)).setContentText(getString(R.string.bg_notif_text))
+            .setSmallIcon(R.drawable.ic_stat_power).setContentTitle(text.getString(R.string.bg_notif_title)).setContentText(text.getString(R.string.bg_notif_text))
             .setContentIntent(open).setOngoing(true)
-            .addAction(Notification.Action.Builder(null, getString(R.string.bg_notif_stop), stop).build()).build()
+            .addAction(Notification.Action.Builder(null, text.getString(R.string.bg_notif_stop), stop).build()).build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(ID, n)
     }
 
     override fun onDestroy() {
         silent = false; runCatching { track?.stop(); track?.release() }; track = null
-        client?.stop(); session?.release(); session = null
+        client?.stop(); main.removeCallbacksAndMessages(null); session?.release(); session = null
         super.onDestroy()
     }
 

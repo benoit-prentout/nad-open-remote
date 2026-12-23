@@ -41,6 +41,8 @@ class VolumeControlTest {
 
     @Test fun unreadableVolumeIsUnknown() { amp(-30f); v.onAmpVolume(null); assertNull(v.shown()); assertNull(v.stepBy(-1f)) }
 
+    @Test fun notANumberIsUnknown() { amp(Float.NaN); assertNull(v.shown()) }
+
     @Test fun resetForgetsEverything() { amp(-30f); v.stepBy(1f); v.reset(); assertNull(v.shown()); assertNull(v.stepBy(1f)) }
 
     @Test fun knobStartsFromRealValueAboveLimit() {
