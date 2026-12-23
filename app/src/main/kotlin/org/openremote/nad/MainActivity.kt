@@ -3,6 +3,8 @@ package org.openremote.nad
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color as AColor
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -82,11 +84,25 @@ class MainActivity : ComponentActivity() {
     }
 
     // Nothing found (amp still booting, in standby, Wi-Fi slow): keep looking every 15 s while this screen is open.
-    private val rescan = Runnable { if (!amp.connected && amp.s.isEmpty() && !amp.scanning) find(R.string.searching) }
+    private var visible = false
+    private var wantAmp = false // a search was started, and no amp was chosen since
+    private var clientNo = 0    // messages queued by an older client are ignored
+    private val rescan = Runnable { resumeSearch() }
     private fun scheduleRescan() { ui.removeCallbacks(rescan); ui.postDelayed(rescan, 15000) }
+    private fun resumeSearch() { if (wantAmp && amp.found.isEmpty() && shouldSearch(visible, amp.s.isNotEmpty(), amp.scanning)) find() }
 
-    override fun onStart() { super.onStart(); client?.reconnectNow() }
-    override fun onStop() { ui.removeCallbacks(rescan); super.onStop() }
+    override fun onStart() { super.onStart(); visible = true; client?.reconnectNow(); resumeSearch() }
+    override fun onStop() { visible = false; ui.removeCallbacks(rescan); super.onStop() }
+
+    /** The phone's own addresses on Wi-Fi and Ethernet only: never scan the mobile network or a VPN. */
+    @Suppress("DEPRECATION") // allNetworks: a one-off look is all we need, not a callback
+    private fun homeAddresses(): List<java.net.InetAddress> {
+        val cm = getSystemService(ConnectivityManager::class.java)
+        return cm.allNetworks.filter { n ->
+            val c = cm.getNetworkCapabilities(n) ?: return@filter false
+            (c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) && !c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        }.flatMap { n -> cm.getLinkProperties(n)?.linkAddresses.orEmpty().map { it.address } }
+    }
 
     // Phone volume buttons drive the amp while the app is open. ponytail: foreground only; background needs a MediaSession service.
     private fun volumeKey(code: Int): Boolean {
@@ -133,7 +149,7 @@ class MainActivity : ComponentActivity() {
         val actions = Actions(
             send = { k, v -> client?.set(k, v) }, raw = { client?.sendRaw(it) }, find = ::find, connect = { h, p -> connect(h, p) },
             forget = {
-                client?.stop(); VolumeKeyService.stop(this); amp.connected = false; amp.s.clear(); amp.host = ""; amp.found = emptyMap(); amp.message = null
+                client?.stop(); client = null; clientNo++; wantAmp = false; ui.removeCallbacks(markDown); VolumeKeyService.stop(this); amp.connected = false; amp.s.clear(); amp.host = ""; amp.found = emptyMap(); amp.message = null
                 prefs.edit().remove("ip").remove("port").apply()
             },
             setTheme = { amp.theme = it; prefs.edit().putString("theme", it.name).apply() },
@@ -166,32 +182,39 @@ class MainActivity : ComponentActivity() {
         prefs.edit().putString("ip", h).putInt("port", port).apply()
         if (amp.bgKeys) VolumeKeyService.start(this)
         client?.stop()
+        ui.removeCallbacks(markDown)
+        amp.connected = false; wantAmp = false
+        val no = ++clientNo
+        fun onUi(f: () -> Unit) = runOnUiThread { if (no == clientNo) f() }
         var ever = false
-        client = NadClient(h, port, onState = { k, v -> runOnUiThread { amp.s[k] = v } }, onEvent = { ConnLog.add(this, it) }, onConnected = { ok ->
-            runOnUiThread {
+        client = NadClient(h, port, onState = { k, v -> onUi { amp.s[k] = v } }, onEvent = { ConnLog.add(this, it) }, onConnected = { ok ->
+            onUi {
                 if (ok) ever = true
                 ui.removeCallbacks(markDown)
                 if (ok) amp.connected = true else ui.postDelayed(markDown, 2500) // brief drops stay invisible
-                if (!ok && !ever && rescanIfUnreachable && !amp.scanning) { ui.removeCallbacks(markDown); amp.connected = false; find(R.string.unreachable) } // the saved client keeps retrying meanwhile
+                if (!ok && !ever && rescanIfUnreachable && !amp.scanning && !wantAmp) { ui.removeCallbacks(markDown); find(R.string.unreachable) } // the saved client keeps retrying meanwhile
             }
         }).also { it.start() }
     }
 
     /** Scans the local network. One amp: connect at once. Several: let the user pick. */
     private fun find(intro: Int = R.string.searching) {
+        if (amp.scanning) return
+        wantAmp = true
         amp.scanning = true; amp.message = intro; amp.found = emptyMap()
         Thread {
-            val hits = scan(localSubnetHosts())
+            val hits = scan(subnetHosts(homeAddresses()))
             runOnUiThread {
                 amp.scanning = false
-                when (hits.size) {
-                    0 -> { amp.message = R.string.none_found; scheduleRescan() }
-                    1 -> connect(hits.keys.first(), 30001)
-                    else -> { amp.message = null; amp.found = hits }
+                when (val o = scanOutcome(hits, visible && wantAmp, amp.s.isNotEmpty())) {
+                    ScanOutcome.Ignore -> {}
+                    ScanOutcome.NoAmp -> { amp.message = R.string.none_found; scheduleRescan() }
+                    is ScanOutcome.Connect -> connect(o.host, 30001)
+                    is ScanOutcome.Choose -> { amp.message = null; amp.found = o.hits }
                 }
             }
         }.start()
     }
 
-    override fun onDestroy() { client?.stop(); super.onDestroy() }
+    override fun onDestroy() { clientNo++; client?.stop(); ui.removeCallbacksAndMessages(null); super.onDestroy() }
 }

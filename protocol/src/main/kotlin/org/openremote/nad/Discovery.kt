@@ -1,7 +1,8 @@
 package org.openremote.nad
 
+import java.net.Inet4Address
+import java.net.InetAddress
 import java.net.InetSocketAddress
-import java.net.NetworkInterface
 import java.net.Socket
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -30,9 +31,8 @@ private fun scanOnce(hosts: List<String>, port: Int): Map<String, String> {
     return found
 }
 
-/** All other addresses of the phone's /24 networks. ponytail: assumes /24, which is what home boxes use. */
-fun localSubnetHosts(): List<String> =
-    NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }
-        .flatMap { it.inetAddresses.toList() }
-        .filter { it.address.size == 4 && it.isSiteLocalAddress }
-        .flatMap { a -> val b = a.address.map { it.toInt() and 255 }; (1..254).filter { it != b[3] }.map { "${b[0]}.${b[1]}.${b[2]}.$it" } }
+/** All other addresses of the /24 networks of [own], the phone's Wi-Fi or Ethernet addresses. ponytail: assumes /24, which is what home boxes use. */
+fun subnetHosts(own: List<InetAddress>): List<String> {
+    val local = own.filter { it is Inet4Address && it.isSiteLocalAddress }.mapNotNull { it.hostAddress }
+    return local.map { it.substringBeforeLast('.') }.distinct().flatMap { net -> (1..254).map { "$net.$it" } } - local.toSet()
+}
