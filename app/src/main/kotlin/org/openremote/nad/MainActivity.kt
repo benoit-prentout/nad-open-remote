@@ -86,7 +86,7 @@ class MainActivity : ComponentActivity() {
             }.getOrNull()
             runOnUiThread {
                 val newer = rel != null && isNewer(amp.version, rel.tag)
-                if (newer && (manual || prefs.getString("dismissed", "") != rel!!.tag)) amp.update = rel
+                if (newer && (manual || prefs.getString("dismissed", "") != rel.tag)) amp.update = rel
                 if (manual) { amp.updateMsg = when { rel == null -> R.string.update_failed; newer -> R.string.update_available_fmt; else -> R.string.up_to_date }; amp.updateMsgArg = rel?.tag ?: "" }
             }
         }.start()
@@ -132,8 +132,8 @@ class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(base: Context) = super.attachBaseContext(base.withAppLanguage())
 
-    override fun onCreate(b: Bundle?) {
-        super.onCreate(b)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("p", MODE_PRIVATE)
         ConnLog.load(this)
         amp.maxVolume = prefs.getFloat("maxVol", MAX_DB); volume.limit = amp.maxVolume

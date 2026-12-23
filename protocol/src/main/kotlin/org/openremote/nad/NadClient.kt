@@ -71,7 +71,7 @@ class NadClient(
         private val monitor = Object()
         private var closed = false
 
-        fun send(line: String) = synchronized(monitor) {
+        fun send(line: String): Unit = synchronized(monitor) {
             if (closed) return
             if (line.startsWith(VOLUME)) queue.removeAll { it.startsWith(VOLUME) }
             queue.add(line)

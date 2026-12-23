@@ -39,7 +39,7 @@ Tested only on a **NAD C 338** (firmware 1.76). Other NAD amps that speak the sa
 Grab the signed APK from the Releases page, or build it yourself:
 
 ```bash
-./gradlew :protocol:test :app:assembleDebug   # needs JDK 17 and the Android SDK (platform 35)
+./gradlew :protocol:test :app:assembleDebug   # needs the Android SDK (platform 37.1); JDK 17 is fetched if missing
 ```
 
 The APK ends up in `app/build/outputs/apk/debug/`.
