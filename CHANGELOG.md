@@ -2,13 +2,15 @@
 
 ## 0.2.0
 
+> **Updating from 0.1.x: uninstall the old app first.** The key that signed the earlier versions is lost, so this one is signed with a new key and Android will not install it over the old app. Your settings start afresh; the app normally finds your amp by itself. Later updates will install normally.
+
 The remote now looks and works like the front panel of the amp.
 
 **New**
 
 - New main screen: display with seven-segment volume, domed buttons, smooth volume knob, power light (blue when on, amber in standby).
 - Two source layouts, in MENU > Sources: tap the names in the display (default), or one button per source.
-- Three finishes, graphite, pure black and light, plus automatic. They replace the six themes; your choice is carried over to the closest one.
+- Three finishes, graphite, pure black and light, plus automatic. They replace the six themes.
 - Full-screen menu. A light on the MENU button tells you when a new version is available.
 - Landscape and tablet layouts, larger touch targets, and spoken names and states for screen readers.
 - New icon.
