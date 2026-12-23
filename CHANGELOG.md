@@ -21,6 +21,9 @@ The remote now looks and works like the front panel of the amp.
 - After choosing another amp, the previous connection could come back by itself.
 - The search for an amp kept running after leaving the app, and could scan the mobile network or a VPN. It now covers Wi-Fi and Ethernet only, while the app is on screen.
 - The check for updates runs once a day at most, even when it fails.
+- After a connection loss, volume buttons wait for the amp's current volume instead of starting from the old one.
+- A lost connection is shown after 2.5 seconds; it could take 6.
+- Stopping the background volume buttons from the notification also turns the switch off in the app.
 - The background notification follows the language chosen in the app.
 
 **Good to know**

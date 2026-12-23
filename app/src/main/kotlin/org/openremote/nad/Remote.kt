@@ -89,17 +89,19 @@ fun RemoteScreen(amp: Amp, a: Actions, onMenu: () -> Unit) = Faceplate {
     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
         val room = maxHeight
         val print = LocalDensity.current.fontScale.coerceIn(1f, 1.3f) // room taken by the prints
-        if (maxWidth > room && maxWidth >= 600.dp) {
+        if (maxWidth > room && maxWidth >= 560.dp) {
+            val right = (min(maxWidth, 960.dp) - 76.dp) / 2.25f // width of the volume side
+            val short = maxWidth < 760.dp
             Row(
                 Modifier.widthIn(max = 960.dp).heightIn(max = 520.dp).fillMaxSize().padding(horizontal = 24.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1.25f).verticalScroll(rememberScrollState()).padding(4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Header(amp, a, status, onMenu, switches = true)
+                    Header(amp, a, status, onMenu, switches = true, shortTitle = short)
                     if (amp.sources == SourceLayout.Display) AmpDisplay(amp, a, status, withSources = true)
                     else { AmpDisplay(amp, a, status, withSources = false, compact = true); SourceButtons(amp, a, status) }
                 }
-                val knob = min(min(room, 520.dp) - 24.dp - 26.dp * print, KNOB_MAX)
+                val knob = min(min(min(room, 520.dp) - 24.dp - 26.dp * print, KNOB_MAX), right - 50.dp) // clear of the corner buttons
                 Volume(amp, a, status, knob, corners = amp.sources == SourceLayout.Display, Modifier.weight(1f))
             }
         } else {
@@ -129,7 +131,7 @@ fun RemoteScreen(amp: Amp, a: Actions, onMenu: () -> Unit) = Faceplate {
 
 /** Power on the left, as on the amp; name; menu. [switches]: landscape also has Bass EQ and Mute here. */
 @Composable
-fun Header(amp: Amp, a: Actions, status: AmpStatus, onMenu: () -> Unit, switches: Boolean) =
+fun Header(amp: Amp, a: Actions, status: AmpStatus, onMenu: () -> Unit, switches: Boolean, shortTitle: Boolean = false) =
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Bottom) {
         val on = status == AmpStatus.On
         PanelButton(
@@ -137,14 +139,14 @@ fun Header(amp: Amp, a: Actions, status: AmpStatus, onMenu: () -> Unit, switches
             state = when (status) { AmpStatus.On -> stringResource(R.string.on); AmpStatus.Standby -> stringResource(R.string.standby); else -> stringResource(R.string.not_connected) },
             led = when (status) { AmpStatus.On -> LedState.Blue; AmpStatus.Standby -> LedState.Amber; AmpStatus.Lost -> LedState.BlueBlink; AmpStatus.None -> if (amp.looking) LedState.BlueBlink else LedState.Off },
         )
-        Box(Modifier.weight(1f).heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { PanelTitle(amp.s["Model"]) }
+        Box(Modifier.weight(1f).heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { PanelTitle(amp.s["Model"], shortTitle) }
         if (switches) { BassButton(amp, a, status); MuteButton(amp, a, status) }
         MenuButton(amp, onMenu)
     }
 
 @Composable
-fun PanelTitle(model: String?) = Silk(
-    buildAnnotatedString { append(stringResource(R.string.panel_title)); append(" "); withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(modelLabel(model)) } },
+fun PanelTitle(model: String?, short: Boolean = false) = Silk(
+    buildAnnotatedString { if (!short) append(stringResource(R.string.panel_title) + " "); withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(modelLabel(model)) } },
     size = 15.sp,
 )
 

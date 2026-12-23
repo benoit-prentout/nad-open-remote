@@ -36,7 +36,7 @@ fun VolumeKnob(value: Float?, limit: Float, enabled: Boolean, description: Strin
     val current by rememberUpdatedState(value)
     val move by rememberUpdatedState(onMove)
     val input = if (!enabled) Modifier else Modifier.pointerInput(limit) {
-        var last = 0f; var turn: KnobTurn? = null; var db = 0; var sentDb = 0; var sentAt = 0L
+        var last = 0f; var turn: KnobTurn? = null; var db = 0; var sentDb = 0; var sentAt = -CONFIRM_MS
         fun angle(o: Offset) = Math.toDegrees(atan2((o.y - size.height / 2f).toDouble(), (o.x - size.width / 2f).toDouble())).toFloat()
         fun done() { if (turn != null && db != sentDb) move(db.toFloat()); turn = null }
         detectDragGestures(
@@ -47,6 +47,8 @@ fun VolumeKnob(value: Float?, limit: Float, enabled: Boolean, description: Strin
             val a = angle(change.position)
             var d = a - last; if (d > 180) d -= 360; if (d < -180) d += 360
             last = a
+            val amp = current // changed on the amp itself while the finger rests here: go on from there, never jump back
+            if (amp != null && amp.roundToInt() != sentDb && change.uptimeMillis - sentAt >= CONFIRM_MS) { turn = KnobTurn(amp, limit); db = amp.roundToInt(); sentDb = db }
             val new = turn?.turn(d)?.roundToInt() ?: return@detectDragGestures
             if (new != db) { db = new; haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
             if (db != sentDb && change.uptimeMillis - sentAt >= 80) { sentAt = change.uptimeMillis; sentDb = db; move(db.toFloat()) }
@@ -56,7 +58,7 @@ fun VolumeKnob(value: Float?, limit: Float, enabled: Boolean, description: Strin
         modifier.semantics {
             contentDescription = description
             stateDescription = value?.let { "${it.roundToInt()} dB" } ?: "---"
-            progressBarRangeInfo = ProgressBarRangeInfo(value ?: MIN_DB, MIN_DB..maxOf(limit, value ?: MIN_DB))
+            progressBarRangeInfo = maxOf(limit, value ?: MIN_DB).let { top -> ProgressBarRangeInfo(value ?: MIN_DB, MIN_DB..top, steps = (top - MIN_DB).roundToInt() - 1) } // steps of 1 dB
             if (enabled) setProgress { v -> move(v.roundToInt().toFloat()); true } else disabled() // TalkBack: swipe up or down to adjust
         }.then(input),
     ) {

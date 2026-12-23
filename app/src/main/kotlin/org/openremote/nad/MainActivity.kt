@@ -62,7 +62,7 @@ fun App(amp: Amp, a: Actions) {
 
 class MainActivity : ComponentActivity() {
     private var client: NadClient? = null
-    private val amp = Amp()
+    internal val amp = Amp()
     private lateinit var prefs: android.content.SharedPreferences
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
     private val markDown = Runnable { amp.connected = false }
@@ -84,6 +84,9 @@ class MainActivity : ComponentActivity() {
         showVolume.run()
     }
 
+    /** The notification of the background service has its own Stop button. */
+    private val onPref = android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, k -> if (k == "bgKeys") amp.bgKeys = p.getBoolean(k, false) }
+
     private val notifPerm = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
 
     /** Asks GitHub for the latest release (HTTPS, nothing sent but the request itself). A manual check ignores the dismissal. */
@@ -96,13 +99,19 @@ class MainActivity : ComponentActivity() {
                 c.connectTimeout = 8000; c.readTimeout = 8000; c.setRequestProperty("Accept", "application/vnd.github+json")
                 c.inputStream.bufferedReader().use { parseRelease(it.readText()) }
             }.getOrNull()
-            runOnUiThread {
-                val newer = rel != null && isNewer(amp.version, rel.tag)
-                if (newer && (manual || prefs.getString("dismissed", "") != rel.tag)) amp.update = rel
-                if (manual) { amp.updateMsg = when { rel == null -> R.string.update_failed; newer -> R.string.update_available_fmt; else -> R.string.up_to_date }; amp.updateMsgArg = rel?.tag ?: "" }
-            }
+            runOnUiThread { onRelease(rel, manual) }
         }.start()
     }
+
+    internal fun onRelease(rel: Release?, manual: Boolean) {
+        val newer = rel != null && isNewer(amp.version, rel.tag)
+        if (newer && (manual || prefs.getString("dismissed", "") != rel.tag)) { amp.update = rel; prefs.edit().putString("found", rel.tag).apply() }
+        if (manual) { amp.updateMsg = when { rel == null -> R.string.update_failed; newer -> R.string.update_available_fmt; else -> R.string.up_to_date }; amp.updateMsgArg = rel?.tag ?: "" }
+    }
+
+    /** The version found by an earlier check: the next check may be a day away. */
+    private fun knownUpdate(): Release? = prefs.getString("found", null)
+        ?.takeIf { amp.updateCheck && isNewer(amp.version, it) && it != prefs.getString("dismissed", "") }?.let(::releaseOf)
 
     private fun setBg(on: Boolean) {
         amp.bgKeys = on; prefs.edit().putBoolean("bgKeys", on).apply()
@@ -147,15 +156,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("p", MODE_PRIVATE)
+        amp.finish = startFinish(prefs.all); prefs.edit().putString("finish", amp.finish.name).apply() // before anything else is saved
+        prefs.registerOnSharedPreferenceChangeListener(onPref)
         ConnLog.load(this)
         amp.maxVolume = prefs.getFloat("maxVol", MAX_DB); volume.limit = amp.maxVolume
         amp.volKeys = prefs.getBoolean("volKeys", true)
         amp.bgKeys = prefs.getBoolean("bgKeys", false)
         amp.updateCheck = prefs.getBoolean("updateCheck", true)
         amp.version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
+        amp.update = knownUpdate()
         if (amp.updateCheck && updateCheckDue(System.currentTimeMillis(), prefs.getLong("updateAt", 0))) checkUpdate(manual = false)
         amp.lang = prefs.getString("lang", "system") ?: "system"
-        amp.finish = migrateFinish(prefs.getString("finish", null) ?: prefs.getString("theme", null))
         amp.sources = SourceLayout.entries.firstOrNull { it.name == prefs.getString("sources", null) } ?: SourceLayout.Display
         val savedHost = prefs.getString("ip", "") ?: ""
         val savedPort = prefs.getInt("port", 30001)
@@ -204,15 +215,23 @@ class MainActivity : ComponentActivity() {
         amp.connected = false; wantAmp = false
         val no = ++clientNo
         fun onUi(f: () -> Unit) = runOnUiThread { if (no == clientNo) f() }
-        var ever = false
-        client = NadClient(h, port, onState = { k, v -> onUi { onAmpState(k, v) } }, onEvent = { ConnLog.add(this, it) }, onConnected = { ok ->
-            onUi {
-                if (ok) ever = true
-                ui.removeCallbacks(markDown)
-                if (ok) amp.connected = true else ui.postDelayed(markDown, 2500) // brief drops stay invisible
-                if (!ok && !ever && rescanIfUnreachable && !amp.scanning && !wantAmp) { ui.removeCallbacks(markDown); find(R.string.unreachable) } // the saved client keeps retrying meanwhile
-            }
-        }).also { it.start() }
+        everConnected = false; down = false; rescanWhenUnreachable = rescanIfUnreachable
+        client = NadClient(h, port, onState = { k, v -> onUi { onAmpState(k, v) } }, onEvent = { ConnLog.add(this, it) }, onConnected = { ok -> onUi { onLink(ok) } }).also { it.start() }
+    }
+
+    private var everConnected = false
+    private var down = false
+    private var rescanWhenUnreachable = false
+
+    /** The client connected, or failed to, or lost the connection. */
+    internal fun onLink(ok: Boolean) {
+        if (ok) { everConnected = true; down = false; ui.removeCallbacks(markDown); amp.connected = true; return }
+        volume.connectionLost()
+        if (!down) ui.postDelayed(markDown, 2500) // brief drops stay invisible; failed retries do not start the wait again
+        down = true
+        if (!everConnected && rescanWhenUnreachable && !amp.scanning && !wantAmp) { // the saved client keeps retrying meanwhile
+            if (visible) find(R.string.unreachable) else wantAmp = true // onStart will search
+        }
     }
 
     /** Scans the local network. One amp: connect at once. Several: let the user pick. */
@@ -234,5 +253,5 @@ class MainActivity : ComponentActivity() {
         }.start()
     }
 
-    override fun onDestroy() { clientNo++; client?.stop(); ui.removeCallbacksAndMessages(null); super.onDestroy() }
+    override fun onDestroy() { prefs.unregisterOnSharedPreferenceChangeListener(onPref); clientNo++; client?.stop(); ui.removeCallbacksAndMessages(null); super.onDestroy() }
 }

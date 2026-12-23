@@ -20,6 +20,12 @@ fun migrateFinish(stored: String?): FinishChoice = FinishChoice.entries.firstOrN
     else -> FinishChoice.Graphite
 }
 
+/** The finish to start with, from everything [saved] by the app. Before 0.2.0 following the phone was the default, and was not saved. */
+fun startFinish(saved: Map<String, *>): FinishChoice {
+    val chosen = (saved["finish"] ?: saved["theme"]) as? String
+    return if (chosen == null && saved.isNotEmpty()) FinishChoice.Auto else migrateFinish(chosen)
+}
+
 private fun c(hex: Long) = Color(0xFF000000 or hex)
 
 /** Colors of the painted metal, its printing (silk), the knob, and the domed buttons in their wells. */

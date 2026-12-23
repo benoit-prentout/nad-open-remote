@@ -53,4 +53,12 @@ class VolumeControlTest {
     @Test fun knobStopsAtLimit() { assertEquals(-20f, KnobTurn(-21f, -20f).turn(170f)) }
 
     @Test fun formatUsesDot() { assertEquals("-27.0", formatDb(-27f)); assertEquals("5.0", formatDb(5f)) }
+
+    /** A held key must not start from the volume of before the loss: the amp may have been turned down meanwhile. */
+    @Test fun afterALossWaitsForTheAmpsOwnVolume() {
+        amp(-20f); v.connectionLost(); v.powerOn = true
+        assertEquals(-20f, v.shown())
+        assertNull(v.stepBy(1f)); assertNull(v.moveTo(-10f))
+        amp(-50f); assertEquals(-49f, v.stepBy(1f))
+    }
 }

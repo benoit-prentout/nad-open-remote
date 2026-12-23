@@ -1,5 +1,6 @@
 package org.openremote.nad
 
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -128,4 +129,18 @@ class RemoteTest {
         val knob = node("Volume").assertIsDisplayed().getBoundsInRoot()
         NAMES.forEach { assertTrue(it, node(it).assertIsDisplayed().getBoundsInRoot().right <= knob.left) }
     }
+
+    private fun smallLandscape() {
+        show()
+        val knob = node("Volume").getBoundsInRoot(); val r = (knob.right - knob.left).value / 2 - 6
+        NAMES.forEach { assertTrue(it, node(it).getBoundsInRoot().right <= knob.left) }
+        STEPS.forEach {
+            val b = node(it).assertIsDisplayed().getBoundsInRoot()
+            val gap = kotlin.math.hypot(((b.left + b.right) / 2 - (knob.left + knob.right) / 2).value, ((b.top + b.bottom) / 2 - (knob.top + knob.bottom) / 2).value) - r - 24
+            assertTrue("$it: $gap dp from the knob", gap >= 0f)
+        }
+        ui.onNodeWithText("C 338").assertIsDisplayed()
+    }
+    @Test @Config(qualifiers = "en-w640dp-h336dp-land-xhdpi") fun smallLandscapeWithGestures() = smallLandscape()
+    @Test @Config(qualifiers = "en-w592dp-h336dp-land-xhdpi") fun smallLandscapeWithButtons() = smallLandscape()
 }

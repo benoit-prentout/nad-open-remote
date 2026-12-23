@@ -107,4 +107,6 @@ class ScreenshotTest {
             Image(painterResource(R.drawable.ic_stat_power), null, Modifier.size(24.dp))
         }
     }
+    @Test @Config(qualifiers = "w640dp-h336dp-land-xhdpi") fun aSmallLandscape() = remote("size-a-small-landscape", amp())
+    @Test @Config(qualifiers = "w592dp-h336dp-land-xhdpi") fun bSmallLandscape() = remote("size-b-small-landscape", amp(layout = SourceLayout.Buttons))
 }

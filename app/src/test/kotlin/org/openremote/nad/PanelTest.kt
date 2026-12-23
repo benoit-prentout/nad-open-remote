@@ -1,5 +1,12 @@
 package org.openremote.nad
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.platform.ViewRootForTest
+import android.view.accessibility.AccessibilityNodeInfo
+import android.os.Bundle
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -81,5 +88,26 @@ class PanelTest {
         val moves = mutableListOf<Float>()
         knob(null, true, moves); quarterTurn()
         assertEquals(emptyList<Float>(), moves)
+    }
+
+    /** The real action behind a TalkBack swipe, not SetProgress called directly. */
+    @Test fun oneScreenReaderSwipeIsOneDb() {
+        val moves = mutableListOf<Float>()
+        knob(-40f, true, moves)
+        val node = ui.onNodeWithContentDescription("Volume").fetchSemanticsNode(); val view = (node.root as ViewRootForTest).view
+        for (action in listOf(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD, AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD))
+            ui.runOnUiThread { view.accessibilityNodeProvider.performAction(node.id, action, Bundle()) }
+        assertEquals(listOf(-39f, -41f), moves)
+    }
+
+    @Test fun fingerRestingWhileTheAmpIsTurnedDownDoesNotJumpBackUp() {
+        val moves = mutableListOf<Float>(); var value by mutableStateOf(-20f)
+        show { VolumeKnob(value, 12f, true, "Volume", { moves += it; value = it }, Modifier.size(220.dp)) }
+        val knob = ui.onNodeWithContentDescription("Volume")
+        fun TouchInjectionScope.at(deg: Int) = Math.toRadians(deg.toDouble()).let { Offset(centerX + 80f * cos(it).toFloat(), centerY + 80f * sin(it).toFloat()) }
+        knob.performTouchInput { down(at(-90)); for (d in -85..-40 step 5) moveTo(at(d)) }
+        ui.runOnIdle { value = -50f; moves.clear() } // someone at the amp
+        knob.performTouchInput { advanceEventTime(1500); for (d in -35..0 step 5) moveTo(at(d)); up() }
+        assertTrue("$moves", moves.isNotEmpty() && moves.all { it in -50f..-40f })
     }
 }

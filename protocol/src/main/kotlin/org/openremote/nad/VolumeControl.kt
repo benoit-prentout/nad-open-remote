@@ -21,12 +21,13 @@ class VolumeControl(limit: Float = MAX_DB, private val now: () -> Long) {
     @get:Synchronized @set:Synchronized var powerOn = false
 
     private var actual: Float? = null
+    private var known = false // heard from the amp since the connection
     private var requested: Float? = null
     private var requestedAt = 0L
 
     /** An echo, or a change made on the amp itself; null if the amp sent something unreadable. */
     @Synchronized fun onAmpVolume(db: Float?) {
-        actual = db?.takeIf { it.isFinite() }
+        actual = db?.takeIf { it.isFinite() }; known = true
         val r = requested
         if (actual == null || (r != null && db != null && abs(db - r) < 0.05f)) requested = null
     }
@@ -40,15 +41,18 @@ class VolumeControl(limit: Float = MAX_DB, private val now: () -> Long) {
 
     @Synchronized fun moveTo(target: Float): Float? {
         val from = shown() ?: return null
-        if (!powerOn) return null
+        if (!powerOn || !known) return null
         val to = target.coerceIn(MIN_DB, maxOf(limit, from))
         if (to == from) return null
         requested = to; requestedAt = now()
         return to
     }
 
+    /** Keeps showing the last volume, but nothing is sent before the amp has told its state again: it may have changed meanwhile. */
+    @Synchronized fun connectionLost() { known = false; requested = null; powerOn = false }
+
     /** Another amp, or the connection is gone. */
-    @Synchronized fun reset() { actual = null; requested = null; powerOn = false }
+    @Synchronized fun reset() { known = false; actual = null; requested = null; powerOn = false }
 }
 
 /** "-27.0": always a dot, whatever the phone's language. This is also the format the amp expects. */

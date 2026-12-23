@@ -58,11 +58,11 @@ class VolumeKeyService : Service() {
     override fun onBind(i: Intent?): IBinder? = null
 
     override fun onStartCommand(i: Intent?, flags: Int, startId: Int): Int {
+        if (i?.action != ACTION_STOP) startInForeground() // first: Android kills an app that skips this, even when it stops right away
         if (i?.action == ACTION_STOP || !prefs.getBoolean("bgKeys", false)) {
             prefs.edit().putBoolean("bgKeys", false).apply()
             stopSelf(); return START_NOT_STICKY
         }
-        startInForeground()
         val host = prefs.getString("ip", "") ?: ""
         if (host.isBlank()) { stopSelf(); return START_NOT_STICKY }
         client?.stop()
