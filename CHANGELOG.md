@@ -18,7 +18,7 @@ The remote now looks and works like the front panel of the amp.
 - Quick volume changes could reach the amp in the wrong order and leave it at an older volume.
 - With the volume already above your limit, the app showed the limit instead of the real volume. It now shows the real volume, and never raises it further.
 - Volume commands waiting during a connection loss are dropped instead of being sent later.
-- After choosing another amp, the previous connection could come back by itself.
+- After choosing another amp, the previous connection could come back by itself, or stay open on the amp for a while.
 - The search for an amp kept running after leaving the app, and could scan the mobile network or a VPN. It now covers Wi-Fi and Ethernet only, while the app is on screen.
 - The check for updates runs once a day at most, even when it fails.
 - After a connection loss, volume buttons wait for the amp's current volume instead of starting from the old one.

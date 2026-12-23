@@ -102,6 +102,19 @@ class NadClientOrderTest {
         assertTrue(waitUntil(1000) { amp.ended.get() == amp.open.size }, "${amp.open.size - amp.ended.get()} connections still open")
     }
 
+    /** Java only closes a socket that is being opened if its system side already exists: stop at every possible instant. */
+    @Test fun stopAtAnyInstantLeavesNoConnection() {
+        repeat(3000) { k ->
+            val c = NadClient("127.0.0.1", amp.port, { _, _ -> })
+            c.start()
+            val until = System.nanoTime() + (k % 300) * 1_000L
+            while (System.nanoTime() < until) Thread.onSpinWait()
+            c.stop()
+        }
+        Thread.sleep(300)
+        assertTrue(waitUntil(3000) { amp.ended.get() == amp.open.size }, "${amp.open.size - amp.ended.get()} connections still open")
+    }
+
     @Test fun commandsWithoutConnectionAreDropped() {
         val ups = AtomicInteger(); val downs = AtomicInteger()
         val c = NadClient("127.0.0.1", amp.port, { _, _ -> }, { if (it) ups.incrementAndGet() else downs.incrementAndGet() })

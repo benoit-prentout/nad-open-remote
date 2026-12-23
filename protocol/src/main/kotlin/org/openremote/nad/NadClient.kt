@@ -113,11 +113,11 @@ class NadClient(
         var attempt = 0
         while (true) {
             val s = Socket()
+            runCatching { s.keepAlive = true } // before stop() can see it: this creates the system socket, without which close() would do nothing
             var up = false
             synchronized(lock) { if (!running) return; socket = s }
             try {
                 s.connect(InetSocketAddress(host, port), 3000)
-                s.keepAlive = true
                 s.soTimeout = (pingMs * 3).toInt() // silence for 3 pings (the amp answers every ping) = dead link
                 up = true
                 attempt = 0
