@@ -1,3 +1,7 @@
 <resources>
-    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <!-- Graphite from the first frame: no white flash before the front panel is drawn -->
+    <color name="panel">#232428</color>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/panel</item>
+    </style>
 </resources>

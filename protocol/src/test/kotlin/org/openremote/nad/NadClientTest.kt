@@ -98,6 +98,12 @@ class TaperTest {
 }
 
 class UpdateTest {
+    @Test fun checkedAtMostOnceADay() {
+        val h = 3600_000L; val last = 1_000_000_000_000L
+        assertTrue(!updateCheckDue(last + 24 * h - 60_000, last)); assertTrue(updateCheckDue(last + 24 * h, last))
+        assertTrue(updateCheckDue(last, 0))
+        assertTrue(updateCheckDue(last - h, last), "a clock set back must not block the check")
+    }
     @Test fun versions() {
         assertTrue(isNewer("0.1.0", "v0.1.1")); assertTrue(isNewer("0.1.9", "0.2")); assertTrue(isNewer("0.9", "1.0.0"))
         assertTrue(!isNewer("0.1.1", "v0.1.1")); assertTrue(!isNewer("0.2.0", "v0.1.9")); assertTrue(!isNewer("0.1.0", "latest")); assertTrue(!isNewer("", "v1"))

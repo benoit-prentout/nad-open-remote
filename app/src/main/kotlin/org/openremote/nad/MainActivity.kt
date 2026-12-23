@@ -1,20 +1,20 @@
 package org.openremote.nad
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Color as AColor
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.*
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
-import java.util.Locale
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.toArgb
 
 // ponytail: all state lives in this one holder; split into a ViewModel only if screens multiply.
 class Amp {
@@ -32,31 +32,66 @@ class Amp {
     var updateMsgArg by mutableStateOf("")
     var version = ""
     var host by mutableStateOf("")
-    var theme by mutableStateOf(ThemeChoice.System)
     var lang by mutableStateOf("system")
+    var finish by mutableStateOf(FinishChoice.Graphite)
+    var sources by mutableStateOf(SourceLayout.Display)
     val on get() = s["Power"] == "On"
-    val volume get() = s["Volume"]?.toFloatOrNull()
+    var shownVolume by mutableStateOf<Float?>(null)       // requested value until confirmed, then the amp's own
+    var atLimit by mutableStateOf(false)
+    /** Searching the network, or waiting for the first answer of the saved amp. */
+    val looking get() = scanning || (host.isNotEmpty() && message == null)
     fun flag(k: String) = s[k] == "On"
 }
 
 class Actions(
+    val stepVolume: (Float) -> Unit, val moveVolume: (Float) -> Unit, val setFinish: (FinishChoice) -> Unit, val setSources: (SourceLayout) -> Unit,
     val send: (String, String) -> Unit, val raw: (String) -> Unit, val find: () -> Unit, val connect: (String, Int) -> Unit,
-    val forget: () -> Unit, val setTheme: (ThemeChoice) -> Unit, val setLang: (String) -> Unit, val setMaxVolume: (Float) -> Unit, val setVolKeys: (Boolean) -> Unit, val setBgKeys: (Boolean) -> Unit, val setUpdateCheck: (Boolean) -> Unit, val checkNow: () -> Unit, val dismissUpdate: () -> Unit, val open: (String) -> Unit,
+    val forget: () -> Unit, val setLang: (String) -> Unit, val setMaxVolume: (Float) -> Unit, val setVolKeys: (Boolean) -> Unit, val setBgKeys: (Boolean) -> Unit, val setUpdateCheck: (Boolean) -> Unit, val checkNow: () -> Unit, val dismissUpdate: () -> Unit, val open: (String) -> Unit,
 )
+
+/** The one screen: the menu when it is open, else the front panel, with or without an amp. */
+@Composable
+fun App(amp: Amp, a: Actions) {
+    var menu by rememberSaveable { mutableStateOf(false) } // survives the restart that follows a change of language
+    when {
+        menu -> MenuScreen(amp, a) { menu = false }
+        ampStatus(amp.s, amp.connected) == AmpStatus.None -> ConnectScreen(amp, a) { menu = true }
+        else -> RemoteScreen(amp, a) { menu = true }
+    }
+}
 
 class MainActivity : ComponentActivity() {
     private var client: NadClient? = null
-    private val amp = Amp()
+    internal val amp = Amp()
     private lateinit var prefs: android.content.SharedPreferences
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
     private val markDown = Runnable { amp.connected = false }
-    private var keyVol = Float.NaN
-    private var keyAt = 0L
+    private val volume = VolumeControl(now = SystemClock::elapsedRealtime)
+    private val showVolume = Runnable { amp.shownVolume = volume.shown(); amp.atLimit = volume.atLimit() }
+
+    /** [change] decides what to send; the screen then shows it, and returns to the amp's value if it is not confirmed. */
+    private fun changeVolume(change: VolumeControl.() -> Float?) {
+        if (!amp.connected) return
+        volume.change()?.let { client?.set("Volume", formatDb(it)) }
+        showVolume.run()
+        ui.removeCallbacks(showVolume); ui.postDelayed(showVolume, CONFIRM_MS + 20)
+    }
+
+    private fun onAmpState(k: String, v: String) {
+        amp.s[k] = v
+        if (k == "Power") volume.powerOn = v == "On"
+        if (k == "Volume") volume.onAmpVolume(v.toFloatOrNull())
+        showVolume.run()
+    }
+
+    /** The notification of the background service has its own Stop button. */
+    private val onPref = android.content.SharedPreferences.OnSharedPreferenceChangeListener { p, k -> if (k == "bgKeys") amp.bgKeys = p.getBoolean(k, false) }
 
     private val notifPerm = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
 
     /** Asks GitHub for the latest release (HTTPS, nothing sent but the request itself). A manual check ignores the dismissal. */
     private fun checkUpdate(manual: Boolean) {
+        prefs.edit().putLong("updateAt", System.currentTimeMillis()).apply() // before the request: a failure also waits a day
         if (manual) { amp.updateMsg = R.string.update_checking; amp.updateMsgArg = "" }
         Thread {
             val rel = runCatching {
@@ -64,14 +99,19 @@ class MainActivity : ComponentActivity() {
                 c.connectTimeout = 8000; c.readTimeout = 8000; c.setRequestProperty("Accept", "application/vnd.github+json")
                 c.inputStream.bufferedReader().use { parseRelease(it.readText()) }
             }.getOrNull()
-            runOnUiThread {
-                if (rel != null) prefs.edit().putLong("updateAt", System.currentTimeMillis()).apply()
-                val newer = rel != null && isNewer(amp.version, rel.tag)
-                if (newer && (manual || prefs.getString("dismissed", "") != rel!!.tag)) amp.update = rel
-                if (manual) { amp.updateMsg = when { rel == null -> R.string.update_failed; newer -> R.string.update_available_fmt; else -> R.string.up_to_date }; amp.updateMsgArg = rel?.tag ?: "" }
-            }
+            runOnUiThread { onRelease(rel, manual) }
         }.start()
     }
+
+    internal fun onRelease(rel: Release?, manual: Boolean) {
+        val newer = rel != null && isNewer(amp.version, rel.tag)
+        if (newer && (manual || prefs.getString("dismissed", "") != rel.tag)) { amp.update = rel; prefs.edit().putString("found", rel.tag).apply() }
+        if (manual) { amp.updateMsg = when { rel == null -> R.string.update_failed; newer -> R.string.update_available_fmt; else -> R.string.up_to_date }; amp.updateMsgArg = rel?.tag ?: "" }
+    }
+
+    /** The version found by an earlier check: the next check may be a day away. */
+    private fun knownUpdate(): Release? = prefs.getString("found", null)
+        ?.takeIf { amp.updateCheck && isNewer(amp.version, it) && it != prefs.getString("dismissed", "") }?.let(::releaseOf)
 
     private fun setBg(on: Boolean) {
         amp.bgKeys = on; prefs.edit().putBoolean("bgKeys", on).apply()
@@ -82,63 +122,68 @@ class MainActivity : ComponentActivity() {
     }
 
     // Nothing found (amp still booting, in standby, Wi-Fi slow): keep looking every 15 s while this screen is open.
-    private val rescan = Runnable { if (!amp.connected && amp.s.isEmpty() && !amp.scanning) find(R.string.searching) }
+    private var visible = false
+    private var wantAmp = false // a search was started, and no amp was chosen since
+    private var clientNo = 0    // messages queued by an older client are ignored
+    private val rescan = Runnable { resumeSearch() }
     private fun scheduleRescan() { ui.removeCallbacks(rescan); ui.postDelayed(rescan, 15000) }
+    private fun resumeSearch() { if (wantAmp && amp.found.isEmpty() && shouldSearch(visible, amp.s.isNotEmpty(), amp.scanning)) find() }
 
-    override fun onStart() { super.onStart(); client?.reconnectNow() }
-    override fun onStop() { ui.removeCallbacks(rescan); super.onStop() }
+    override fun onStart() { super.onStart(); visible = true; client?.reconnectNow(); resumeSearch() }
+    override fun onStop() { visible = false; ui.removeCallbacks(rescan); super.onStop() }
 
-    // Phone volume buttons drive the amp while the app is open. ponytail: foreground only; background needs a MediaSession service.
-    private fun volumeKey(code: Int): Boolean {
-        val up = code == android.view.KeyEvent.KEYCODE_VOLUME_UP
-        if (!amp.volKeys || !amp.connected || (!up && code != android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) return false
-        val now = System.currentTimeMillis()
-        val base = if (now - keyAt < 700 && !keyVol.isNaN()) keyVol else amp.volume ?: return false
-        keyVol = (base + if (up) 1 else -1).coerceIn(-80f, amp.maxVolume); keyAt = now
-        client?.set("Volume", "%.1f".format(Locale.US, keyVol))
+    /** The phone's own addresses on Wi-Fi and Ethernet only: never scan the mobile network or a VPN. */
+    @Suppress("DEPRECATION") // allNetworks: a one-off look is all we need, not a callback
+    private fun homeAddresses(): List<java.net.InetAddress> {
+        val cm = getSystemService(ConnectivityManager::class.java)
+        return cm.allNetworks.filter { n ->
+            val c = cm.getNetworkCapabilities(n) ?: return@filter false
+            (c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) && !c.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
+        }.flatMap { n -> cm.getLinkProperties(n)?.linkAddresses.orEmpty().map { it.address } }
+    }
+
+    // Phone volume buttons drive the amp while the app is open. In standby or without an amp they keep adjusting the phone.
+    private fun isAmpKey(code: Int) = amp.volKeys && amp.connected && amp.on && (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN)
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (!isAmpKey(keyCode)) return super.onKeyDown(keyCode, event)
+        changeVolume { stepBy(if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) 1f else -1f) }
         return true
     }
-    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent): Boolean = volumeKey(keyCode) || super.onKeyDown(keyCode, event)
-    override fun onKeyUp(keyCode: Int, event: android.view.KeyEvent): Boolean =
-        (amp.volKeys && amp.connected && (keyCode == android.view.KeyEvent.KEYCODE_VOLUME_UP || keyCode == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) || super.onKeyUp(keyCode, event)
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean = isAmpKey(keyCode) || super.onKeyUp(keyCode, event)
 
-    override fun attachBaseContext(base: Context) {
-        val lang = base.getSharedPreferences("p", MODE_PRIVATE).getString("lang", "system") ?: "system"
-        super.attachBaseContext(
-            if (lang == "system") base
-            else base.createConfigurationContext(Configuration(base.resources.configuration).apply { setLocale(Locale(lang)) })
-        )
-    }
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(base.withAppLanguage())
 
-    override fun onCreate(b: Bundle?) {
-        super.onCreate(b)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("p", MODE_PRIVATE)
+        amp.finish = startFinish(prefs.all); prefs.edit().putString("finish", amp.finish.name).apply() // before anything else is saved
+        prefs.registerOnSharedPreferenceChangeListener(onPref)
         ConnLog.load(this)
-        amp.maxVolume = prefs.getFloat("maxVol", 12f)
+        amp.maxVolume = prefs.getFloat("maxVol", MAX_DB); volume.limit = amp.maxVolume
         amp.volKeys = prefs.getBoolean("volKeys", true)
         amp.bgKeys = prefs.getBoolean("bgKeys", false)
         amp.updateCheck = prefs.getBoolean("updateCheck", true)
         amp.version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
-        if (amp.updateCheck && System.currentTimeMillis() - prefs.getLong("updateAt", 0) > 12 * 3600_000L) checkUpdate(manual = false)
-        amp.theme = runCatching { ThemeChoice.valueOf(prefs.getString("theme", "")!!) }.getOrDefault(ThemeChoice.System)
+        amp.update = knownUpdate()
+        if (amp.updateCheck && updateCheckDue(System.currentTimeMillis(), prefs.getLong("updateAt", 0))) checkUpdate(manual = false)
         amp.lang = prefs.getString("lang", "system") ?: "system"
-        // debug builds only: `am start --es theme Dracula` previews a theme without saving it (used for screenshots)
-        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0)
-            intent.getStringExtra("theme")?.let { t -> runCatching { amp.theme = ThemeChoice.valueOf(t) } }
+        amp.sources = SourceLayout.entries.firstOrNull { it.name == prefs.getString("sources", null) } ?: SourceLayout.Display
         val savedHost = prefs.getString("ip", "") ?: ""
         val savedPort = prefs.getInt("port", 30001)
 
         if (savedHost.isNotBlank()) connect(savedHost, savedPort, rescanIfUnreachable = true) else find()
 
         val actions = Actions(
+            stepVolume = { d -> changeVolume { stepBy(d) } }, moveVolume = { db -> changeVolume { moveTo(db) } },
+            setFinish = { amp.finish = it; prefs.edit().putString("finish", it.name).apply() },
+            setSources = { amp.sources = it; prefs.edit().putString("sources", it.name).apply() },
             send = { k, v -> client?.set(k, v) }, raw = { client?.sendRaw(it) }, find = ::find, connect = { h, p -> connect(h, p) },
             forget = {
-                client?.stop(); VolumeKeyService.stop(this); amp.connected = false; amp.s.clear(); amp.host = ""; amp.found = emptyMap(); amp.message = null
+                client?.stop(); client = null; clientNo++; wantAmp = false; ui.removeCallbacks(markDown); VolumeKeyService.stop(this); amp.connected = false; amp.s.clear(); volume.reset(); showVolume.run(); amp.host = ""; amp.found = emptyMap(); amp.message = null
                 prefs.edit().remove("ip").remove("port").apply()
             },
-            setTheme = { amp.theme = it; prefs.edit().putString("theme", it.name).apply() },
-            setLang = { prefs.edit().putString("lang", it).apply(); recreate() },
-            setMaxVolume = { amp.maxVolume = it; prefs.edit().putFloat("maxVol", it).apply() },
+            setLang = { prefs.edit().putString("lang", it).apply(); if (amp.bgKeys && amp.host.isNotEmpty()) VolumeKeyService.start(this); recreate() },
+            setMaxVolume = { amp.maxVolume = it; volume.limit = it; showVolume.run(); prefs.edit().putFloat("maxVol", it).apply() },
             setVolKeys = { amp.volKeys = it; prefs.edit().putBoolean("volKeys", it).apply(); if (!it) setBg(false) },
             setBgKeys = ::setBg,
             setUpdateCheck = { amp.updateCheck = it; prefs.edit().putBoolean("updateCheck", it).apply(); if (!it) amp.update = null },
@@ -147,7 +192,7 @@ class MainActivity : ComponentActivity() {
             open = { url -> if (url.startsWith(REPO_URL)) runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))) } },
         )
         setContent {
-            val dark = if (amp.theme == ThemeChoice.System) isSystemInDarkTheme() else amp.theme.isDark
+            val dark = finishOf(amp.finish, isSystemInDarkTheme()).dark
             DisposableEffect(dark) {
                 enableEdgeToEdge(
                     if (dark) SystemBarStyle.dark(AColor.TRANSPARENT) else SystemBarStyle.light(AColor.TRANSPARENT, AColor.TRANSPARENT),
@@ -155,9 +200,9 @@ class MainActivity : ComponentActivity() {
                 )
                 onDispose {}
             }
-            AmpTheme(amp.theme) {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { Screen(amp, actions) }
-            }
+            val background = finishOf(amp.finish, isSystemInDarkTheme()).panelBottom
+            LaunchedEffect(background) { window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(background.toArgb())) } // seen while the window resizes
+            FacadeTheme(amp.finish) { App(amp, actions) }
         }
     }
 
@@ -166,32 +211,47 @@ class MainActivity : ComponentActivity() {
         prefs.edit().putString("ip", h).putInt("port", port).apply()
         if (amp.bgKeys) VolumeKeyService.start(this)
         client?.stop()
-        var ever = false
-        client = NadClient(h, port, onState = { k, v -> runOnUiThread { amp.s[k] = v } }, onEvent = { ConnLog.add(this, it) }, onConnected = { ok ->
-            runOnUiThread {
-                if (ok) ever = true
-                ui.removeCallbacks(markDown)
-                if (ok) amp.connected = true else ui.postDelayed(markDown, 2500) // brief drops stay invisible
-                if (!ok && !ever && rescanIfUnreachable && !amp.scanning) { ui.removeCallbacks(markDown); amp.connected = false; find(R.string.unreachable) } // the saved client keeps retrying meanwhile
-            }
-        }).also { it.start() }
+        ui.removeCallbacks(markDown)
+        amp.connected = false; wantAmp = false
+        val no = ++clientNo
+        fun onUi(f: () -> Unit) = runOnUiThread { if (no == clientNo) f() }
+        everConnected = false; down = false; rescanWhenUnreachable = rescanIfUnreachable
+        client = NadClient(h, port, onState = { k, v -> onUi { onAmpState(k, v) } }, onEvent = { ConnLog.add(this, it) }, onConnected = { ok -> onUi { onLink(ok) } }).also { it.start() }
+    }
+
+    private var everConnected = false
+    private var down = false
+    private var rescanWhenUnreachable = false
+
+    /** The client connected, or failed to, or lost the connection. */
+    internal fun onLink(ok: Boolean) {
+        if (ok) { everConnected = true; down = false; ui.removeCallbacks(markDown); amp.connected = true; return }
+        volume.connectionLost()
+        if (!down) ui.postDelayed(markDown, 2500) // brief drops stay invisible; failed retries do not start the wait again
+        down = true
+        if (!everConnected && rescanWhenUnreachable && !amp.scanning && !wantAmp) { // the saved client keeps retrying meanwhile
+            if (visible) find(R.string.unreachable) else wantAmp = true // onStart will search
+        }
     }
 
     /** Scans the local network. One amp: connect at once. Several: let the user pick. */
     private fun find(intro: Int = R.string.searching) {
+        if (amp.scanning) return
+        wantAmp = true
         amp.scanning = true; amp.message = intro; amp.found = emptyMap()
         Thread {
-            val hits = scan(localSubnetHosts())
+            val hits = scan(subnetHosts(homeAddresses()))
             runOnUiThread {
                 amp.scanning = false
-                when (hits.size) {
-                    0 -> { amp.message = R.string.none_found; scheduleRescan() }
-                    1 -> connect(hits.keys.first(), 30001)
-                    else -> { amp.message = null; amp.found = hits }
+                when (val o = scanOutcome(hits, visible && wantAmp, amp.s.isNotEmpty())) {
+                    ScanOutcome.Ignore -> {}
+                    ScanOutcome.NoAmp -> { amp.message = R.string.none_found; scheduleRescan() }
+                    is ScanOutcome.Connect -> connect(o.host, 30001)
+                    is ScanOutcome.Choose -> { amp.message = null; amp.found = o.hits }
                 }
             }
         }.start()
     }
 
-    override fun onDestroy() { client?.stop(); super.onDestroy() }
+    override fun onDestroy() { prefs.unregisterOnSharedPreferenceChangeListener(onPref); clientNo++; client?.stop(); ui.removeCallbacksAndMessages(null); super.onDestroy() }
 }

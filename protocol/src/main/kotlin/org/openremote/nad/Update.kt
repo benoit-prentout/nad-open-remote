@@ -14,8 +14,10 @@ const val REPO_URL = "https://github.com/$REPO"
 fun parseRelease(json: String): Release? {
     val tag = Regex("\"tag_name\"\\s*:\\s*\"([^\"]+)\"").find(json)?.groupValues?.get(1) ?: return null
     if (!Regex("[A-Za-z0-9._-]{1,40}").matches(tag)) return null
-    return Release(tag, "$REPO_URL/releases/tag/$tag")
+    return releaseOf(tag)
 }
+
+fun releaseOf(tag: String) = Release(tag, "$REPO_URL/releases/tag/$tag")
 
 /** "v0.1.1" is newer than "0.1.0". Numeric parts only; missing parts count as 0; anything unparseable is not newer. */
 fun isNewer(current: String, latest: String): Boolean {
@@ -28,3 +30,6 @@ fun isNewer(current: String, latest: String): Boolean {
     }
     return false
 }
+
+/** Automatic check at most every 24 h, counted from the last attempt (failed ones included). Times in ms. */
+fun updateCheckDue(now: Long, last: Long): Boolean = now < last || now - last >= 24 * 3600_000L

@@ -1,6 +1,5 @@
 <resources>
     <string name="not_connected">Non connecté</string>
-    <string name="connected_fmt">%1$s · connecté</string>
     <string name="settings">Réglages</string>
     <string name="reconnecting">Connexion perdue, reconnexion…</string>
     <string name="find_title">Trouver votre ampli</string>
@@ -16,14 +15,11 @@
     <string name="unreachable">Ampli enregistré injoignable, recherche…</string>
     <string name="mute">Muet</string>
     <string name="muted">Coupé</string>
-    <string name="source">Source</string>
     <string name="src_stream">Streaming</string>
     <string name="src_coax1">Coaxial 1</string>
     <string name="src_coax2">Coaxial 2</string>
     <string name="src_opt1">Optique 1</string>
     <string name="src_opt2">Optique 2</string>
-    <string name="sound">Son et réglages</string>
-    <string name="bass_sub">Renfort de +6 dB</string>
     <string name="autosense">Détection d\'entrée</string>
     <string name="autosense_sub">Bascule sur l\'entrée qui joue</string>
     <string name="autostandby">Veille automatique</string>
@@ -34,27 +30,20 @@
     <string name="br_low">Faible</string>
     <string name="br_mid">Moyenne</string>
     <string name="br_high">Forte</string>
-    <string name="about">À propos de cet ampli</string>
     <string name="model">Modèle</string>
     <string name="firmware">Firmware</string>
     <string name="analog_gain">Gain analogique (lecture seule)</string>
     <string name="disclaimer">Conçu pour le NAD C 338. D\'autres amplis NAD au même protocole réseau peuvent fonctionner, sans garantie. Non officiel, sans lien avec NAD Electronics.</string>
-    <string name="appearance">Apparence</string>
-    <string name="theme_system">Appareil</string>
-    <string name="theme_light">Clair</string>
-    <string name="theme_dark">Sombre</string>
     <string name="language">Langue</string>
     <string name="lang_system">Appareil</string>
     <string name="volume_limit_fmt">Limite de volume : %1$d dB</string>
-    <string name="volume_limit_sub">Plafonne le curseur et le bouton +. Protège vos oreilles et vos enceintes.</string>
+    <string name="volume_limit_sub">La commande de volume et le bouton + ne la dépassent jamais. Protège vos oreilles et vos enceintes.</string>
     <string name="amp_section">Ampli</string>
-    <string name="amp_address_fmt">Adresse : %1$s</string>
     <string name="change_amp">Choisir un autre ampli</string>
     <string name="advanced">Avancé</string>
     <string name="raw_title">Commande brute</string>
     <string name="raw_sub">Pour les experts. Envoyée telle quelle, par exemple Main.Brightness=1. Une commande inconnue reste sans réponse.</string>
     <string name="send">Envoyer</string>
-    <string name="theme_amoled">AMOLED</string>
     <string name="standby">Veille</string>
     <string name="vol_keys">Boutons de volume du téléphone</string>
     <string name="vol_keys_sub">Quand l\'appli est ouverte, ils commandent l\'ampli et non le téléphone.</string>
@@ -88,4 +77,23 @@
     <string name="update_failed">Vérification impossible (pas d\'internet, ou GitHub injoignable).</string>
     <string name="source_code">Code source sur GitHub</string>
     <string name="report_issue">Signaler un problème</string>
+    <string name="panel_reconnecting">RECONNEXION…</string>
+    <string name="cd_limit">Limite de volume atteinte</string>
+    <string name="cd_volume_up">Augmenter le volume</string>
+    <string name="cd_volume_down">Baisser le volume</string>
+    <string name="cd_source_fmt">Source : %1$s</string>
+    <string name="panel_search">RECHERCHER</string>
+    <string name="connecting_fmt">Connexion à %1$s…</string>
+    <string name="app_section">Application</string>
+    <string name="address">Adresse</string>
+    <string name="finish">Finition</string>
+    <string name="finish_graphite">Graphite</string>
+    <string name="finish_black">Noir pur</string>
+    <string name="finish_light">Claire</string>
+    <string name="finish_auto">Automatique</string>
+    <string name="sources">Sources</string>
+    <string name="sources_display">Dans l\'afficheur</string>
+    <string name="sources_buttons">Un bouton par source</string>
+    <string name="panel_back">RETOUR</string>
+    <string name="cd_back">Retour</string>
 </resources>
