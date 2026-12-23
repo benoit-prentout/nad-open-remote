@@ -193,7 +193,7 @@ private fun VolumeCard(amp: Amp, a: Actions) {
     ElevatedCard(Modifier.fillMaxWidth(), shape = CARD, colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             VfdDisplay(srcLabel, amp.on, muted, amp.shownVolume)
-            VolumeKnob(amp.shownVolume, amp.maxVolume, stringResource(R.string.cd_volume), a.moveVolume) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+            OldVolumeKnob(amp.shownVolume, amp.maxVolume, stringResource(R.string.cd_volume), a.moveVolume) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 val btn = IconButtonDefaults.filledTonalIconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurface)
                 val s1 = remember { MutableInteractionSource() }; val s2 = remember { MutableInteractionSource() }

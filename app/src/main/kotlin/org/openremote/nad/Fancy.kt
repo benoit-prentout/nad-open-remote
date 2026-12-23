@@ -88,7 +88,7 @@ fun VfdDisplay(sourceLabel: String, on: Boolean, muted: Boolean, volume: Float?)
  * [onMove] gets whole dB, at most once per 80 ms while turning, and the final value on release.
  */
 @Composable
-fun VolumeKnob(value: Float?, limit: Float, description: String, onMove: (Float) -> Unit, onTick: () -> Unit) {
+fun OldVolumeKnob(value: Float?, limit: Float, description: String, onMove: (Float) -> Unit, onTick: () -> Unit) {
     val trackC = MaterialTheme.colorScheme.surfaceContainerHighest
     val activeC = MaterialTheme.colorScheme.primary
     val bodyC = MaterialTheme.colorScheme.surfaceVariant
