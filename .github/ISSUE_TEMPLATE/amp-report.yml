@@ -1,0 +1,23 @@
+name: My amp works / does not work
+description: Tell us how the app behaves with your NAD model
+title: "[Amp] "
+body:
+  - type: input
+    id: model
+    attributes: { label: Amp model, placeholder: "C 338, C 368, C 388…" }
+    validations: { required: true }
+  - type: input
+    id: firmware
+    attributes: { label: Amp firmware, description: Shown in the app's MENU once connected. }
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options: [Everything works, Connects but some controls do not work, Does not connect, Amp not found]
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes: { label: What works and what does not }
+  - type: input
+    id: app
+    attributes: { label: App version and phone, placeholder: "0.2.1, Pixel 8, Android 17" }

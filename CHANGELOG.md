@@ -1,8 +1,18 @@
 # Changelog
 
+## 0.2.1
+
+**The app has a new name: Remote for NAD amps**, formerly NAD Open Remote. It is unrelated to the OpenRemote IoT platform, and the old name suggested otherwise.
+
+> **Coming from 0.1.x: this installs as a new app.** Uninstall the old NAD Open Remote afterwards, so that the two do not both control the amp. Your settings start afresh; the app normally finds your amp by itself. Later updates will install normally.
+
+This is also the first version you can install with everything announced for 0.2.0, which was published without its APK: the front-panel design, two source layouts, three finishes, and more reliable volume, connection and search. See the 0.2.0 section of [CHANGELOG.md](https://github.com/benoit-prentout/nad-open-remote/blob/main/CHANGELOG.md) for the full list.
+
+Used with an amp other than the C 338? [Tell us how it behaves](https://github.com/benoit-prentout/nad-open-remote/issues/new?template=amp-report.yml).
+
 ## 0.2.0
 
-> **Updating from 0.1.x: uninstall the old app first.** The key that signed the earlier versions is lost, so this one is signed with a new key and Android will not install it over the old app. Your settings start afresh; the app normally finds your amp by itself. Later updates will install normally.
+Published without an APK: install 0.2.1 instead.
 
 The remote now looks and works like the front panel of the amp.
 

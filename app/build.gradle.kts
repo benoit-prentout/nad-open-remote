@@ -2,9 +2,9 @@ import java.util.Properties
 
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.plugin.compose"); id("io.github.takahirom.roborazzi") }
 android {
-    namespace = "org.openremote.nad"
+    namespace = "io.github.benoit_prentout.nadremote"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
-    defaultConfig { applicationId = "org.openremote.nad"; minSdk = 26; targetSdk = 35; versionCode = 4; versionName = "0.2.0" }
+    defaultConfig { applicationId = "io.github.benoit_prentout.nadremote"; minSdk = 26; targetSdk = 35; versionCode = 5; versionName = "0.2.1" }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     // Release signing: keystore lives outside the repository (~/.config/nad-wifi-app/keystore.properties).
     val ks = Properties().apply { File(System.getProperty("user.home"), ".config/nad-wifi-app/keystore.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) } }
