@@ -86,7 +86,7 @@ class MenuTest {
         menu()
         text("This app is free and has no ads. If you like it, a star on GitHub helps other people find it.").assertIsDisplayed()
         text("★ Project on GitHub").performClick()
-        assertEquals(listOf("open https://github.com/benoit-prentout/nad-open-remote"), calls.log)
+        assertEquals(listOf("open https://github.com/benoit-prentout/remote-for-nad-amps"), calls.log)
     }
 
     @Test fun systemBackClosesTheMenu() {
