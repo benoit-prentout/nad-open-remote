@@ -1,0 +1,21 @@
+name: Bug
+description: Something does not work as it should
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: What you did, what you expected, what you got. }
+    validations: { required: true }
+  - type: input
+    id: amp
+    attributes: { label: Amp model and firmware, placeholder: "C 338, 1.76" }
+    validations: { required: true }
+  - type: input
+    id: app
+    attributes: { label: App version and phone, placeholder: "0.2.1, Pixel 8, Android 17" }
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes:
+      label: Connection log
+      description: For connection problems. In the app, MENU > Connection log, then copy it. This page is public, so remove any address you do not want to share.
+      render: text

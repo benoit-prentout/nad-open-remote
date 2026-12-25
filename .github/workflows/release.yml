@@ -63,7 +63,7 @@ jobs:
         run: |
           test -n "$KEYSTORE" && test -n "$PASSWORD" || { echo "::error::The secrets RELEASE_KEYSTORE_BASE64 and RELEASE_KEYSTORE_PASSWORD are missing in the environment \"release\""; exit 1; }
           tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
-          apk="NAD-Open-Remote-$(cat out/version).apk"
+          apk="Remote-for-NAD-amps-$(cat out/version).apk"
           umask 077
           trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT
           printf %s "$KEYSTORE" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/release.jks"
@@ -73,5 +73,5 @@ jobs:
       - name: Publish
         run: |
           version=$(cat out/version)
-          gh release create "v$version" "NAD-Open-Remote-$version.apk" "NAD-Open-Remote-$version.apk.sha256" \
-            --target "$GITHUB_SHA" --title "NAD Open Remote $version" --notes-file out/notes.md
+          gh release create "v$version" "Remote-for-NAD-amps-$version.apk" "Remote-for-NAD-amps-$version.apk.sha256" \
+            --target "$GITHUB_SHA" --title "Remote for NAD amps $version" --notes-file out/notes.md
