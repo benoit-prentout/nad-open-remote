@@ -8,7 +8,7 @@ A free, ad-free, open-source Android remote for the **NAD C 338** integrated amp
 
 > **Unofficial.** Not affiliated with, endorsed by or sponsored by NAD Electronics or Lenbrook. "NAD" is their trademark, used here only to say which amplifier the app is for.
 
-Tested only on a **NAD C 338** (firmware 1.76). Other NAD amps that speak the same `Main.*` text protocol on that port may work: use *Add by address* to try a host and port. [Tell us how yours behaves](https://github.com/benoit-prentout/nad-open-remote/issues/new?template=amp-report.yml).
+Tested only on a **NAD C 338** (firmware 1.76). Other NAD amps that speak the same `Main.*` text protocol on that port may work: use *Add by address* to try a host and port. [Tell us how yours behaves](https://github.com/benoit-prentout/remote-for-nad-amps/issues/new?template=amp-report.yml).
 
 Formerly *NAD Open Remote*. Not related to the OpenRemote IoT platform.
 
@@ -38,7 +38,7 @@ Formerly *NAD Open Remote*. Not related to the OpenRemote IoT platform.
 
 ## Install
 
-Grab the signed APK from the [Releases page](https://github.com/benoit-prentout/nad-open-remote/releases/latest), or build it yourself.
+Grab the signed APK from the [Releases page](https://github.com/benoit-prentout/remote-for-nad-amps/releases/latest), or build it yourself.
 
 Coming from 0.1.x (*NAD Open Remote*)? This is a separate app: install it, then uninstall the old one.
 

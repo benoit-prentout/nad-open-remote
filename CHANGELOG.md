@@ -6,9 +6,9 @@
 
 > **Coming from 0.1.x: this installs as a new app.** Uninstall the old NAD Open Remote afterwards, so that the two do not both control the amp. Your settings start afresh; the app normally finds your amp by itself. Later updates will install normally.
 
-This is also the first version you can install with everything announced for 0.2.0, which was published without its APK: the front-panel design, two source layouts, three finishes, and more reliable volume, connection and search. See the 0.2.0 section of [CHANGELOG.md](https://github.com/benoit-prentout/nad-open-remote/blob/main/CHANGELOG.md) for the full list.
+This is also the first version you can install with everything announced for 0.2.0, which was published without its APK: the front-panel design, two source layouts, three finishes, and more reliable volume, connection and search. See the 0.2.0 section of [CHANGELOG.md](https://github.com/benoit-prentout/remote-for-nad-amps/blob/main/CHANGELOG.md) for the full list.
 
-Used with an amp other than the C 338? [Tell us how it behaves](https://github.com/benoit-prentout/nad-open-remote/issues/new?template=amp-report.yml).
+Used with an amp other than the C 338? [Tell us how it behaves](https://github.com/benoit-prentout/remote-for-nad-amps/issues/new?template=amp-report.yml).
 
 ## 0.2.0
 

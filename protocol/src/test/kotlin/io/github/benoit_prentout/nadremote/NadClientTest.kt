@@ -111,7 +111,7 @@ class UpdateTest {
     }
     @Test fun release() {
         val r = parseRelease("""{"url":"x","html_url":"https://evil.example/x","tag_name":"v0.1.1","name":"n"}""")
-        assertEquals(Release("v0.1.1", "https://github.com/benoit-prentout/nad-open-remote/releases/tag/v0.1.1"), r)
+        assertEquals(Release("v0.1.1", "https://github.com/benoit-prentout/remote-for-nad-amps/releases/tag/v0.1.1"), r)
         assertNull(parseRelease("""{"tag_name":"v1/../../evil"}""")); assertNull(parseRelease("{}"))
     }
 }
