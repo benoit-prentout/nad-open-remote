@@ -33,7 +33,7 @@
     <string name="model">Modèle</string>
     <string name="firmware">Firmware</string>
     <string name="analog_gain">Gain analogique (lecture seule)</string>
-    <string name="disclaimer">Conçu pour le NAD C 338. D\'autres amplis NAD au même protocole réseau peuvent fonctionner, sans garantie. Non officiel, sans lien avec NAD Electronics.</string>
+    <string name="disclaimer">Conçu uniquement pour le NAD C 338. Les autres modèles ne sont pas pris en charge. Non officiel, sans lien avec NAD Electronics.</string>
     <string name="language">Langue</string>
     <string name="lang_system">Appareil</string>
     <string name="volume_limit_fmt">Limite de volume : %1$d dB</string>
