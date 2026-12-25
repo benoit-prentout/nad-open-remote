@@ -154,6 +154,7 @@ private fun AboutSection(amp: Amp, a: Actions) = Section(R.string.about_app) {
     Text(stringResource(R.string.version_fmt, amp.version), style = MaterialTheme.typography.bodyLarge)
     Text(stringResource(R.string.license_line), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(stringResource(R.string.disclaimer), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(stringResource(R.string.star_line), style = MaterialTheme.typography.bodyLarge)
     Wide(R.string.source_code) { a.open(REPO_URL) }
     Wide(R.string.report_issue) { a.open("$REPO_URL/issues") }
 }

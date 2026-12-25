@@ -82,6 +82,13 @@ class MenuTest {
         assertEquals(listOf("open https://example.org"), calls.log)
     }
 
+    @Test fun invitesToStarTheProject() {
+        menu()
+        text("This app is free and has no ads. If you like it, a star on GitHub helps other people find it.").assertIsDisplayed()
+        text("★ Project on GitHub").performClick()
+        assertEquals(listOf("open https://github.com/benoit-prentout/nad-open-remote"), calls.log)
+    }
+
     @Test fun systemBackClosesTheMenu() {
         var back: OnBackPressedDispatcherOwner? = null
         ui.setContent { back = LocalOnBackPressedDispatcherOwner.current; FacadeTheme(FinishChoice.Graphite) { App(ampWith(*on), calls.actions) } }

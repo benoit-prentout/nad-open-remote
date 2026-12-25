@@ -93,9 +93,9 @@ class ScreenshotTest {
         amp.host = "192.168.1.30"; amp.version = "0.2.0"; amp.finish = finish
         MenuScreen(amp, Calls().actions) {}
     }
-    @Test @Config(qualifiers = "w392dp-h2300dp-xhdpi") fun menuGraphite() = menu("menu-graphite", FinishChoice.Graphite)
-    @Test @Config(qualifiers = "fr-w392dp-h2300dp-xhdpi") fun menuLightFr() = menu("menu-light-fr", FinishChoice.Light)
-    @Test @Config(qualifiers = "fr-w360dp-h3300dp-xhdpi", fontScale = 1.5f) fun menuBigFont() = menu("menu-bigfont-fr", FinishChoice.Black)
+    @Test @Config(qualifiers = "w392dp-h2800dp-xhdpi") fun menuGraphite() = menu("menu-graphite", FinishChoice.Graphite)
+    @Test @Config(qualifiers = "fr-w392dp-h2800dp-xhdpi") fun menuLightFr() = menu("menu-light-fr", FinishChoice.Light)
+    @Test @Config(qualifiers = "fr-w360dp-h2800dp-xhdpi", fontScale = 1.5f) fun menuBigFont() = menu("menu-bigfont-fr", FinishChoice.Black)
 
     /** Launcher icon in a round and a square mask, themed icon, notification icon. */
     @Test fun icons() = shoot("icons") {
