@@ -60,6 +60,8 @@ The amp answers a simple text protocol on TCP port 30001, see [PROTOCOL.md](PROT
 
 This is a clean-room implementation: the protocol was observed on a real C 338 and from the amp's own responses. No code or resources from any other app were used.
 
+The web page is built from `site/` (texts in `site/text.json`): run `python3 site/build.py` after a change, never edit `docs/**/index.html` by hand.
+
 ## Limits
 
 - The amp has no network playback commands, no Bluetooth visibility control, and ignores writes to `ControlStandby` and `AnalogGain` (shown read-only).
