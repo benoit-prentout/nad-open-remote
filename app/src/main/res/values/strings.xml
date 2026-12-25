@@ -82,7 +82,8 @@
     <string name="update_checking">Checking…</string>
     <string name="up_to_date">You have the latest version.</string>
     <string name="update_failed">Could not check (no internet, or GitHub unreachable).</string>
-    <string name="source_code">Source code on GitHub</string>
+    <string name="star_line">This app is free and has no ads. If you like it, a star on GitHub helps other people find it.</string>
+    <string name="source_code">★ Project on GitHub</string>
     <string name="report_issue">Report a problem</string>
     <!-- Printed on the front panel: English like the amp, never translated -->
     <string name="panel_menu" translatable="false">MENU</string>

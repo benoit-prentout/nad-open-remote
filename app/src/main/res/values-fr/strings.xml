@@ -75,7 +75,8 @@
     <string name="update_checking">Vérification…</string>
     <string name="up_to_date">Vous avez la dernière version.</string>
     <string name="update_failed">Vérification impossible (pas d\'internet, ou GitHub injoignable).</string>
-    <string name="source_code">Code source sur GitHub</string>
+    <string name="star_line">Cette app est gratuite et sans pub. Si elle vous plaît, une étoile sur GitHub aide d\'autres personnes à la trouver.</string>
+    <string name="source_code">★ Le projet sur GitHub</string>
     <string name="report_issue">Signaler un problème</string>
     <string name="panel_reconnecting">RECONNEXION…</string>
     <string name="cd_limit">Limite de volume atteinte</string>
