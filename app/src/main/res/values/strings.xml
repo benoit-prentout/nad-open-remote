@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Remote for NAD amps</string>
+    <string name="app_name" translatable="false">Remote for NAD C 338</string>
     <!-- Under the icon: the full name would be cut -->
     <string name="launcher_name" translatable="false">Remote for NAD</string>
     <string name="not_connected">Not connected</string>
@@ -40,7 +40,7 @@
     <string name="model">Model</string>
     <string name="firmware">Firmware</string>
     <string name="analog_gain">Analog gain (read-only)</string>
-    <string name="disclaimer">Made for the NAD C 338. Other NAD amps with the same network protocol may work but are untested. Unofficial, not affiliated with NAD Electronics.</string>
+    <string name="disclaimer">Made for the NAD C 338 only. Other models are not supported. Unofficial, not affiliated with NAD Electronics.</string>
     <string name="language">Language</string>
     <string name="lang_system">Device</string>
     <string name="volume_limit_fmt">Volume limit: %1$d dB</string>

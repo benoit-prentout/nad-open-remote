@@ -3,7 +3,7 @@ package io.github.benoit_prentout.nadremote
 /** Latest GitHub release, reduced to what the app needs. */
 data class Release(val tag: String, val url: String)
 
-private const val REPO = "benoit-prentout/remote-for-nad-amps"
+private const val REPO = "benoit-prentout/remote-for-nad-c338"
 const val RELEASES_API = "https://api.github.com/repos/$REPO/releases/latest"
 const val REPO_URL = "https://github.com/$REPO"
 
