@@ -1,0 +1,338 @@
+{
+ "en": {
+  "name": "English",
+  "title": "Remote for NAD C 338: free Android remote for the NAD amplifier",
+  "description": "Free, open-source Android app to control the NAD C 338 amplifier over Wi-Fi: volume, sources, standby. No ads, no account.",
+  "headline": "The front panel of your NAD C 338, on your phone",
+  "intro": "<strong>Remote for NAD C 338</strong> is a free Android app that controls the amplifier over your home network.",
+  "download": "Download for Android",
+  "download_note": "Signed APK, Android 8 or newer. Free, no ads, no account, no tracking.",
+  "demo": "Go on, turn the knob. This is a demo: it is not connected to an amp.",
+  "finish": "Finish",
+  "finishes": [
+   "Graphite",
+   "Pure black",
+   "Light"
+  ],
+  "features_title": "What it does",
+  "features": [
+   "Power, volume, mute, bass EQ and all the sources of the C 338",
+   "Finds the amp on your network by itself",
+   "Volume limit, so a slip of the finger never gets too loud",
+   "Phone volume buttons control the amp, even with the screen off if you wish",
+   "Phones and tablets, portrait and landscape, English and French"
+  ],
+  "screens": [
+   "Remote with one button per source",
+   "Light finish",
+   "Settings"
+  ],
+  "amp_title": "Does it work with my amp?",
+  "amp": "It is made for the <strong>C 338</strong> only. The C 328 looks similar but has no Wi-Fi or Ethernet, so the app cannot reach it. Tried another networked NAD amp?",
+  "amp_link": "Tell us how yours behaves",
+  "lost_title": "The amp is not found",
+  "lost": [
+   "Phone and amp must be on the same home network.",
+   "To switch it on from the phone, turn on network standby in the settings of the amp.",
+   "You can also add the amp by its address."
+  ],
+  "star_title": "Do you like it?",
+  "star": "The app is free and has no ads. If it is useful to you, <a>a star on GitHub</a> helps other people find it. A free GitHub account is all it takes.",
+  "source_title": "Open source",
+  "license": "GPL-3.0.",
+  "source_links": [
+   "Source code",
+   "notes on the network protocol",
+   "questions and bugs"
+  ],
+  "legal": "Unofficial. Not affiliated with, endorsed by or sponsored by NAD Electronics or Lenbrook. “NAD” is their trademark, used here only to say which amplifiers the app is for."
+ },
+ "fr": {
+  "name": "Français",
+  "title": "Remote for NAD C 338 : télécommande Android gratuite pour l’ampli NAD",
+  "description": "Application Android gratuite et open source pour piloter l’ampli NAD C 338 en Wi-Fi : volume, sources, veille. Sans pub ni compte.",
+  "headline": "La façade de votre NAD C 338, sur votre téléphone",
+  "intro": "<strong>Remote for NAD C 338</strong> est une application Android gratuite qui pilote l’ampli par le réseau de la maison.",
+  "download": "Télécharger pour Android",
+  "download_note": "APK signé, Android 8 ou plus récent. Gratuit, sans pub, sans compte, sans pistage.",
+  "demo": "Tournez le bouton, pour voir. C’est une démo : elle n’est reliée à aucun ampli.",
+  "finish": "Finition",
+  "finishes": [
+   "Graphite",
+   "Noir pur",
+   "Clair"
+  ],
+  "features_title": "Ce qu’elle fait",
+  "features": [
+   "Marche, volume, sourdine, Bass EQ et toutes les sources du C 338",
+   "Trouve l’ampli toute seule sur le réseau",
+   "Limite de volume, pour éviter les mauvaises surprises",
+   "Les touches de volume du téléphone pilotent l’ampli, même écran éteint si vous le souhaitez",
+   "Téléphones et tablettes, portrait et paysage, français et anglais"
+  ],
+  "screens": [
+   "Télécommande avec un bouton par source",
+   "Finition claire",
+   "Réglages"
+  ],
+  "amp_title": "Et avec mon ampli ?",
+  "amp": "Elle est faite uniquement pour le <strong>C 338</strong>. Le C 328 lui ressemble mais n’a ni Wi-Fi ni prise réseau : l’app ne peut pas le joindre. Vous avez essayé un autre ampli NAD connecté au réseau ?",
+  "amp_link": "Racontez-nous ce que donne le vôtre",
+  "lost_title": "L’ampli n’est pas trouvé",
+  "lost": [
+   "Le téléphone et l’ampli doivent être sur le même réseau.",
+   "Pour l’allumer depuis le téléphone, activez la veille réseau dans les réglages de l’ampli.",
+   "Vous pouvez aussi ajouter l’ampli par son adresse."
+  ],
+  "star_title": "Elle vous plaît ?",
+  "star": "L’app est gratuite et sans pub. Si elle vous est utile, <a>une étoile sur GitHub</a> aide d’autres personnes à la trouver. Il suffit d’un compte GitHub gratuit.",
+  "source_title": "Open source",
+  "license": "Licence GPL-3.0.",
+  "source_links": [
+   "Code source",
+   "notes sur le protocole réseau",
+   "questions et bugs"
+  ],
+  "legal": "Application non officielle, sans lien avec NAD Electronics ni Lenbrook. « NAD » est leur marque, citée ici uniquement pour indiquer les amplis concernés."
+ },
+ "de": {
+  "name": "Deutsch",
+  "title": "Remote for NAD C 338: kostenlose Android-Fernbedienung für den NAD-Verstärker",
+  "description": "Kostenlose Open-Source-App für Android, die den Verstärker NAD C 338 per WLAN steuert: Lautstärke, Quellen, Standby. Ohne Werbung, ohne Konto.",
+  "headline": "Die Front Ihres NAD C 338, auf Ihrem Telefon",
+  "intro": "<strong>Remote for NAD C 338</strong> ist eine kostenlose Android-App, die den Verstärker über Ihr Heimnetz steuert.",
+  "download": "Für Android herunterladen",
+  "download_note": "Signierte APK, Android 8 oder neuer. Kostenlos, ohne Werbung, ohne Konto, ohne Tracking.",
+  "demo": "Drehen Sie ruhig am Knopf. Dies ist eine Demo, sie ist mit keinem Verstärker verbunden.",
+  "finish": "Ausführung",
+  "finishes": [
+   "Graphit",
+   "Tiefschwarz",
+   "Hell"
+  ],
+  "features_title": "Was sie kann",
+  "features": [
+   "Ein/Aus, Lautstärke, Stummschaltung, Bass EQ und alle Quellen des C 338",
+   "Findet den Verstärker selbst im Netzwerk",
+   "Lautstärkebegrenzung, damit es nicht versehentlich zu laut wird",
+   "Die Lautstärketasten des Telefons steuern den Verstärker, auf Wunsch auch bei ausgeschaltetem Bildschirm",
+   "Für Telefone und Tablets, im Hoch- und Querformat; die App selbst gibt es auf Englisch und Französisch"
+  ],
+  "screens": [
+   "Fernbedienung mit einer Taste pro Quelle",
+   "Helle Ausführung",
+   "Einstellungen"
+  ],
+  "amp_title": "Funktioniert sie mit meinem Verstärker?",
+  "amp": "Sie ist nur für den <strong>C 338</strong> gemacht. Der C 328 sieht ähnlich aus, hat aber weder WLAN noch Netzwerkanschluss: Die App kann ihn nicht erreichen. Haben Sie einen anderen netzwerkfähigen NAD-Verstärker ausprobiert?",
+  "amp_link": "Erzählen Sie uns, wie es lief",
+  "lost_title": "Der Verstärker wird nicht gefunden",
+  "lost": [
+   "Telefon und Verstärker müssen im selben Heimnetz sein.",
+   "Um ihn vom Telefon aus einzuschalten, aktivieren Sie den Netzwerk-Standby in den Einstellungen des Verstärkers.",
+   "Sie können den Verstärker auch über seine Adresse hinzufügen."
+  ],
+  "star_title": "Gefällt Ihnen die App?",
+  "star": "Die App ist kostenlos und werbefrei. Wenn sie Ihnen nützt, hilft <a>ein Stern auf GitHub</a> anderen, sie zu finden. Ein kostenloses GitHub-Konto genügt.",
+  "source_title": "Open Source",
+  "license": "Lizenz GPL-3.0.",
+  "source_links": [
+   "Quellcode",
+   "Notizen zum Netzwerkprotokoll",
+   "Fragen und Fehler"
+  ],
+  "legal": "Inoffizielle App, ohne Verbindung zu NAD Electronics oder Lenbrook. „NAD“ ist deren Marke und wird hier nur genannt, um die passenden Verstärker anzugeben."
+ },
+ "es": {
+  "name": "Español",
+  "title": "Remote for NAD C 338: mando a distancia Android gratuito para el amplificador NAD",
+  "description": "Aplicación Android gratuita y de código abierto para controlar el amplificador NAD C 338 por wifi: volumen, fuentes, reposo. Sin anuncios ni cuenta.",
+  "headline": "El frontal de su NAD C 338, en su teléfono",
+  "intro": "<strong>Remote for NAD C 338</strong> es una aplicación Android gratuita que controla el amplificador a través de la red de casa.",
+  "download": "Descargar para Android",
+  "download_note": "APK firmado, Android 8 o posterior. Gratis, sin anuncios, sin cuenta, sin rastreo.",
+  "demo": "Gire el mando y pruebe. Es una demostración: no está conectada a ningún amplificador.",
+  "finish": "Acabado",
+  "finishes": [
+   "Grafito",
+   "Negro puro",
+   "Claro"
+  ],
+  "features_title": "Qué hace",
+  "features": [
+   "Encendido, volumen, silencio, Bass EQ y todas las fuentes del C 338",
+   "Encuentra el amplificador en la red por sí sola",
+   "Límite de volumen, para evitar sustos",
+   "Los botones de volumen del teléfono controlan el amplificador, incluso con la pantalla apagada si lo desea",
+   "Teléfonos y tabletas, en vertical y horizontal; la aplicación está en inglés y francés"
+  ],
+  "screens": [
+   "Mando con un botón por fuente",
+   "Acabado claro",
+   "Ajustes"
+  ],
+  "amp_title": "¿Funciona con mi amplificador?",
+  "amp": "Está hecha solo para el <strong>C 338</strong>. El C 328 se le parece, pero no tiene wifi ni conexión de red: la aplicación no puede comunicarse con él. ¿Ha probado otro amplificador NAD con conexión de red?",
+  "amp_link": "Cuéntenos cómo le ha ido",
+  "lost_title": "No se encuentra el amplificador",
+  "lost": [
+   "El teléfono y el amplificador deben estar en la misma red.",
+   "Para encenderlo desde el teléfono, active el reposo en red en los ajustes del amplificador.",
+   "También puede añadir el amplificador por su dirección."
+  ],
+  "star_title": "¿Le gusta?",
+  "star": "La aplicación es gratuita y no tiene anuncios. Si le resulta útil, <a>una estrella en GitHub</a> ayuda a que otras personas la encuentren. Basta con una cuenta gratuita de GitHub.",
+  "source_title": "Código abierto",
+  "license": "Licencia GPL-3.0.",
+  "source_links": [
+   "Código fuente",
+   "notas sobre el protocolo de red",
+   "preguntas y errores"
+  ],
+  "legal": "Aplicación no oficial, sin relación con NAD Electronics ni Lenbrook. «NAD» es su marca, citada aquí solo para indicar los amplificadores compatibles."
+ },
+ "it": {
+  "name": "Italiano",
+  "title": "Remote for NAD C 338: telecomando Android gratuito per l’amplificatore NAD",
+  "description": "App Android gratuita e open source per controllare l’amplificatore NAD C 338 via Wi-Fi: volume, sorgenti, standby. Senza pubblicità né account.",
+  "headline": "Il frontale del vostro NAD C 338, sul telefono",
+  "intro": "<strong>Remote for NAD C 338</strong> è un’app Android gratuita che controlla l’amplificatore tramite la rete di casa.",
+  "download": "Scarica per Android",
+  "download_note": "APK firmato, Android 8 o successivo. Gratis, senza pubblicità, senza account, senza tracciamento.",
+  "demo": "Provate a girare la manopola. È una demo: non è collegata a nessun amplificatore.",
+  "finish": "Finitura",
+  "finishes": [
+   "Grafite",
+   "Nero puro",
+   "Chiara"
+  ],
+  "features_title": "Che cosa fa",
+  "features": [
+   "Accensione, volume, muto, Bass EQ e tutte le sorgenti del C 338",
+   "Trova da sola l’amplificatore nella rete",
+   "Limite di volume, per evitare brutte sorprese",
+   "I tasti volume del telefono controllano l’amplificatore, anche a schermo spento se lo desiderate",
+   "Telefoni e tablet, in verticale e in orizzontale; l’app è in inglese e francese"
+  ],
+  "screens": [
+   "Telecomando con un pulsante per sorgente",
+   "Finitura chiara",
+   "Impostazioni"
+  ],
+  "amp_title": "Funziona con il mio amplificatore?",
+  "amp": "È fatta solo per il <strong>C 338</strong>. Il C 328 gli somiglia, ma non ha né Wi-Fi né presa di rete: l’app non può raggiungerlo. Avete provato un altro amplificatore NAD collegato alla rete?",
+  "amp_link": "Raccontateci com’è andata",
+  "lost_title": "L’amplificatore non viene trovato",
+  "lost": [
+   "Il telefono e l’amplificatore devono essere sulla stessa rete.",
+   "Per accenderlo dal telefono, attivate lo standby di rete nelle impostazioni dell’amplificatore.",
+   "Potete anche aggiungere l’amplificatore tramite il suo indirizzo."
+  ],
+  "star_title": "Vi piace?",
+  "star": "L’app è gratuita e senza pubblicità. Se vi è utile, <a>una stella su GitHub</a> aiuta altre persone a trovarla. Basta un account GitHub gratuito.",
+  "source_title": "Open source",
+  "license": "Licenza GPL-3.0.",
+  "source_links": [
+   "Codice sorgente",
+   "note sul protocollo di rete",
+   "domande e bug"
+  ],
+  "legal": "App non ufficiale, senza legami con NAD Electronics o Lenbrook. «NAD» è un loro marchio, citato qui solo per indicare gli amplificatori compatibili."
+ },
+ "nl": {
+  "name": "Nederlands",
+  "title": "Remote for NAD C 338: gratis Android-afstandsbediening voor de NAD-versterker",
+  "description": "Gratis opensource-app voor Android om de NAD C 338-versterker via wifi te bedienen: volume, bronnen, stand-by. Zonder reclame of account.",
+  "headline": "Het voorpaneel van uw NAD C 338, op uw telefoon",
+  "intro": "<strong>Remote for NAD C 338</strong> is een gratis Android-app die de versterker via uw thuisnetwerk bedient.",
+  "download": "Downloaden voor Android",
+  "download_note": "Ondertekende APK, Android 8 of nieuwer. Gratis, zonder reclame, zonder account, zonder tracking.",
+  "demo": "Draai gerust aan de knop. Dit is een demo: er is geen versterker aan gekoppeld.",
+  "finish": "Afwerking",
+  "finishes": [
+   "Grafiet",
+   "Diepzwart",
+   "Licht"
+  ],
+  "features_title": "Wat de app doet",
+  "features": [
+   "Aan/uit, volume, dempen, Bass EQ en alle bronnen van de C 338",
+   "Vindt de versterker zelf in uw netwerk",
+   "Volumelimiet, zodat het nooit per ongeluk te hard gaat",
+   "De volumeknoppen van de telefoon bedienen de versterker, desgewenst ook met het scherm uit",
+   "Telefoons en tablets, staand en liggend; de app zelf is in het Engels en Frans"
+  ],
+  "screens": [
+   "Afstandsbediening met één knop per bron",
+   "Lichte afwerking",
+   "Instellingen"
+  ],
+  "amp_title": "Werkt de app met mijn versterker?",
+  "amp": "De app is alleen gemaakt voor de <strong>C 338</strong>. De C 328 lijkt erop, maar heeft geen wifi of netwerkaansluiting: de app kan hem niet bereiken. Hebt u een andere NAD-versterker met netwerkaansluiting geprobeerd?",
+  "amp_link": "Laat ons weten hoe het ging",
+  "lost_title": "De versterker wordt niet gevonden",
+  "lost": [
+   "Telefoon en versterker moeten op hetzelfde netwerk zitten.",
+   "Om de versterker vanaf de telefoon aan te zetten, schakelt u netwerkstand-by in bij de instellingen van de versterker.",
+   "U kunt de versterker ook via het adres toevoegen."
+  ],
+  "star_title": "Bevalt de app?",
+  "star": "De app is gratis en zonder reclame. Hebt u er iets aan, dan helpt <a>een ster op GitHub</a> anderen om de app te vinden. Een gratis GitHub-account is genoeg.",
+  "source_title": "Open source",
+  "license": "Licentie GPL-3.0.",
+  "source_links": [
+   "Broncode",
+   "notities over het netwerkprotocol",
+   "vragen en bugs"
+  ],
+  "legal": "Onofficiële app, niet verbonden aan NAD Electronics of Lenbrook. ‘NAD’ is hun merk en wordt hier alleen genoemd om aan te geven voor welke versterkers de app is."
+ },
+ "zh": {
+  "name": "简体中文",
+  "title": "Remote for NAD C 338：适用于 NAD 功放的免费安卓遥控应用",
+  "description": "免费开源的安卓应用，通过 Wi-Fi 控制 NAD C 338 功放：音量、音源、待机。无广告，无需账号。",
+  "headline": "NAD C 338 的前面板，就在您的手机上",
+  "intro": "<strong>Remote for NAD C 338</strong> 是一款免费的安卓应用，通过家庭网络控制功放。",
+  "download": "下载安卓版",
+  "download_note": "已签名的 APK，支持 Android 8 及以上版本。免费、无广告、无需账号、无跟踪。",
+  "demo": "转动旋钮试试看。这只是演示，并未连接任何功放。",
+  "finish": "外观",
+  "finishes": [
+   "石墨灰",
+   "纯黑",
+   "浅色"
+  ],
+  "features_title": "功能",
+  "features": [
+   "开关机、音量、静音、Bass EQ 以及 C 338 的全部音源",
+   "自动在网络中查找功放",
+   "音量上限，避免误触导致音量过大",
+   "可用手机音量键控制功放，也可设置为熄屏时仍然有效",
+   "支持手机和平板、竖屏和横屏；应用界面目前只有英文和法文"
+  ],
+  "screens": [
+   "每个音源一个按钮的遥控界面",
+   "浅色外观",
+   "设置"
+  ],
+  "amp_title": "支持我的功放吗？",
+  "amp": "本应用仅适用于 <strong>C 338</strong>。C 328 外观相似，但没有 Wi-Fi 或网线接口，应用无法与它连接。您试过其他可联网的 NAD 功放吗？",
+  "amp_link": "欢迎告诉我们使用情况",
+  "lost_title": "找不到功放",
+  "lost": [
+   "手机和功放必须连接到同一个家庭网络。",
+   "如需用手机开机，请在功放设置中开启网络待机。",
+   "也可以通过地址手动添加功放。"
+  ],
+  "star_title": "喜欢这款应用吗？",
+  "star": "本应用免费且无广告。如果它对您有帮助，欢迎<a>在 GitHub 上点一颗星</a>，让更多人找到它。只需一个免费的 GitHub 账号。",
+  "source_title": "开源",
+  "license": "GPL-3.0 许可证。",
+  "source_links": [
+   "源代码",
+   "网络协议说明",
+   "问题与反馈"
+  ],
+  "legal": "非官方应用，与 NAD Electronics 或 Lenbrook 无任何关联。“NAD”是其商标，此处仅用于说明本应用适用的功放。"
+ }
+}
